@@ -303,7 +303,7 @@
 <body>
     <nav class="module-nav" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 4 of 9</span>
+        <span class="module-nav-step">Module 4 of 7</span>
         <span class="module-nav-links">
             <a href="../vlm/vlm_guide.html">← Vision-Language Models</a>
             <a href="../mamba/mamba_guide.html">Mamba (SSM) →</a>
@@ -874,7 +874,7 @@ loss = MSE(model(x_t, t), target_v)
         </div>
 
         <div class="highlight-box">
-            <strong>Why flow matching is now the default for new models.</strong> The objective is simple (plain MSE on a velocity) and the training paths are straight, so the learned trajectories are straighter than DDPM's and a plain Euler solver works. The same DiT backbone serves both: only the loss and the sampler change. Stable Diffusion 3 and FLUX are rectified-flow transformers; FLUX.1 [dev]'s reference example uses 50 sampling steps (FLUX.2 [dev]'s card notes 28 as a good trade-off), and π0 (Module 8) uses 10 Euler steps for robot actions. Watch the direction convention: SD3/FLUX write x_t = (1−t)·x_data + t·ε (with x₀ for the data in their papers), so their t = 1 is noise and the velocity flips sign. This repo uses t = 0 for noise throughout.
+            <strong>Why flow matching is now the default for new models.</strong> The objective is simple (plain MSE on a velocity) and the training paths are straight, so the learned trajectories are straighter than DDPM's and a plain Euler solver works. The same DiT backbone serves both: only the loss and the sampler change. Stable Diffusion 3 and FLUX are rectified-flow transformers; FLUX.1 [dev]'s reference example uses 50 sampling steps (FLUX.2 [dev]'s card notes 28 as a good trade-off), and π0 (Module 7) uses 10 Euler steps for robot actions. Watch the direction convention: SD3/FLUX write x_t = (1−t)·x_data + t·ε (with x₀ for the data in their papers), so their t = 1 is noise and the velocity flips sign. This repo uses t = 0 for noise throughout.
         </div>
 
         <h3>3.3 Few-step models (as of Oct 2026)</h3>
@@ -1364,7 +1364,7 @@ x = F.scaled_dot_product_attention(q, k, v)       <span class="cm"># no causal m
 
         <p class="intuition"><strong>In plain words:</strong> a robot arm's next second of motion is just another tensor to denoise. Swap the image latent for an action chunk and the same loop generates actions.</p>
 
-        <p>The same recipe (a transformer trained with flow matching to denoise a continuous tensor) generates robot actions in vision-language-action models such as π0, covered in Module 8:</p>
+        <p>The same recipe (a transformer trained with flow matching to denoise a continuous tensor) generates robot actions in vision-language-action models such as π0, covered in Module 7:</p>
 
         <div class="diagram-container">
             <svg width="1050" height="195" viewBox="0 0 1050 195" role="img" aria-label="Image generation and robot action generation share the same flow-matching loop">
@@ -1565,14 +1565,14 @@ assert np.allclose(trt_out, torch_out, atol=1e-2)</pre>
             <li>🌐 <a href="https://openai.com/index/video-generation-models-as-world-simulators/" target="_blank">Video generation models as world simulators (OpenAI, 2024)</a> — Sora technical report</li>
             <li>📄 <a href="https://arxiv.org/abs/2411.05007" target="_blank">SVDQuant (Li et al., 2024)</a> — 4-bit weights and activations for diffusion</li>
             <li>📄 <a href="https://arxiv.org/abs/2411.19108" target="_blank">TeaCache (Liu et al., 2024)</a> — timestep-aware output caching</li>
-            <li>📄 <a href="https://arxiv.org/abs/2410.24164" target="_blank">π0 (Black et al., 2024)</a> and <a href="https://www.pi.website/blog/pi0" target="_blank">blog post</a> — flow-matching VLA (Module 8)</li>
+            <li>📄 <a href="https://arxiv.org/abs/2410.24164" target="_blank">π0 (Black et al., 2024)</a> and <a href="https://www.pi.website/blog/pi0" target="_blank">blog post</a> — flow-matching VLA (Module 7)</li>
             <li>🌐 <a href="https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/" target="_blank">Jetson Orin Nano Super specs (NVIDIA)</a> and <a href="https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf" target="_blank">Ada GPU architecture whitepaper</a> (RTX 4090 peaks)</li>
         </ul>
     </div>
 
     <nav class="module-nav module-nav-bottom" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 4 of 9</span>
+        <span class="module-nav-step">Module 4 of 7</span>
         <span class="module-nav-links">
             <a href="../vlm/vlm_guide.html">← Vision-Language Models</a>
             <a href="../mamba/mamba_guide.html">Mamba (SSM) →</a>

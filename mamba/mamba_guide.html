@@ -240,7 +240,7 @@
 <body>
     <nav class="module-nav" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 5 of 9</span>
+        <span class="module-nav-step">Module 5 of 7</span>
         <span class="module-nav-links">
             <a href="../diffusion/diffusion_guide.html">← Diffusion (DiT)</a>
             <a href="../moe/moe_guide.html">Mixture-of-Experts LLMs →</a>
@@ -1079,8 +1079,8 @@ dB_u = delta.unsqueeze(-1) * B.unsqueeze(2) * u.unsqueeze(-1)  # [b, L, D, N]</p
         <p>Where this module's ideas come back:</p>
         <ul>
             <li><strong>Mixture-of-Experts LLMs (<a href="../moe/moe_guide.html">Module 6</a>):</strong> Jamba, Granite 4.0, Nemotron 3 and Qwen3-Next combine linear-time mixers with MoE feed-forward layers. MoE cuts FLOPs per token; SSM layers cut cache memory. They solve different problems and stack well.</li>
-            <li><strong>VLA models (Module 8):</strong> robot policies run in closed loop over long horizons, so a fixed-size state is attractive. RoboMamba (2024), for example, builds a VLA on a Mamba language model.</li>
-            <li><strong>World models and robot foundation models (Modules 8–9):</strong> latent dynamics over long trajectories are naturally recurrent; the dual parallel/recurrent view from §2 is the same trade-off in a different setting.</li>
+            <li><strong>VLA models (Module 7):</strong> robot policies run in closed loop over long horizons, so a fixed-size state is attractive. RoboMamba (2024), for example, builds a VLA on a Mamba language model.</li>
+            <li><strong>World models and robot policies:</strong> latent dynamics over long trajectories are naturally recurrent; the dual parallel/recurrent view from §2 is the same trade-off in a different setting.</li>
         </ul>
 
         <h2>12. Recap, Self-check &amp; Exercises</h2>
@@ -1198,7 +1198,7 @@ assert torch.allclose(selective_scan_fn(u.transpose(1, 2), ...).transpose(1, 2),
 
     <nav class="module-nav module-nav-bottom" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 5 of 9</span>
+        <span class="module-nav-step">Module 5 of 7</span>
         <span class="module-nav-links">
             <a href="../diffusion/diffusion_guide.html">← Diffusion (DiT)</a>
             <a href="../moe/moe_guide.html">Mixture-of-Experts LLMs →</a>

@@ -6,7 +6,7 @@ Based on ["Mamba: Linear-Time Sequence Modeling with Selective State Spaces" (Gu
 
 | File | Description |
 |------|-------------|
-| [mamba_guide.html](./mamba_guide.html) | Interactive visual guide (open in browser): Module 5 of 9, with a step-through scan widget, calculator, self-check and exercises |
+| [mamba_guide.html](./mamba_guide.html) | Interactive visual guide (open in browser): Module 5 of 7, with a step-through scan widget, calculator, self-check and exercises |
 | [mamba.py](./mamba.py) | Reference implementation with annotations: sequential scan, parallel scan, recurrent `step()`, and an equivalence check |
 | [../labs/lab07.html](../labs/lab07.html) | Build-it-yourself lab: discretization, sequential and parallel selective scans, the recurrent step (check with `python labs/check.py 7`) |
 
@@ -192,7 +192,7 @@ Lower bounds on Orin Nano Super (17 TFLOPS FP16, 102 GB/s) for Mamba-B:
 ## Connection to the Broader Roadmap
 
 - **Mixture-of-Experts LLMs (Module 6)**: Jamba, Granite 4.0, Nemotron 3 and Qwen3-Next combine linear-time mixers with MoE layers.
-- **VLA models (Module 8)**: closed-loop control over long horizons favours a fixed-size state; RoboMamba (2024) builds a VLA on a Mamba language model.
+- **VLA models (Module 7)**: closed-loop control over long horizons favours a fixed-size state; RoboMamba (2024) builds a VLA on a Mamba language model.
 - **World models / robot foundation models**: latent dynamics over long trajectories are naturally recurrent.
 
 ## References

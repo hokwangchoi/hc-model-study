@@ -258,10 +258,10 @@
 <body>
     <nav class="module-nav" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 6 of 9</span>
+        <span class="module-nav-step">Module 6 of 7</span>
         <span class="module-nav-links">
             <a href="../mamba/mamba_guide.html">← Mamba (SSM)</a>
-            <a href="../bev/bev_guide.html">BEV Perception →</a>
+            <a href="../vla/vla_guide.html">Vision-Language-Action →</a>
         </span>
     </nav>
 
@@ -1453,7 +1453,7 @@ resident memory     ≥  total params × bytes per param   (+ KV cache + activat
             <li><strong>Back to <a href="../transformer/transformer_guide.html">Transformer</a>:</strong> MoE changes only the FFN; the attention, KV cache and FlashAttention material all still apply, and MLA is a drop-in replacement for the attention block.</li>
             <li><strong>Back to <a href="../mamba/mamba_guide.html">Mamba</a>:</strong> MoE cuts the FFN bytes, Mamba cuts the context bytes. Qwen3.5 combines both: a 512-expert MoE FFN in every layer, with Gated DeltaNet recurrent layers for 3 of every 4 mixers.</li>
             <li><strong><a href="../vlm/vlm_guide.html">VLMs</a>:</strong> the language half of a VLM is increasingly an MoE: Qwen3.5-397B-A17B ships with a vision encoder in the same checkpoint. Everything here about resident memory and expert parallelism carries over.</li>
-            <li><strong>Next, <a href="../bev/bev_guide.html">BEV Perception</a>:</strong> back to dense vision models, where batch is fixed by the camera rig and latency budgets are hard. Keep the roofline habit: bytes per frame ÷ bandwidth.</li>
+            <li><strong>Next, <a href="../vla/vla_guide.html">Vision-Language-Action</a>:</strong> back to a dense VLM, now driving a robot at batch 1 with a hard control-rate deadline. Keep the roofline habit: bytes per action chunk ÷ bandwidth.</li>
         </ul>
 
         <h2 id="takeaways">Key Takeaways</h2>
@@ -1588,10 +1588,10 @@ resident memory     ≥  total params × bytes per param   (+ KV cache + activat
 
     <nav class="module-nav module-nav-bottom" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 6 of 9</span>
+        <span class="module-nav-step">Module 6 of 7</span>
         <span class="module-nav-links">
             <a href="../mamba/mamba_guide.html">← Mamba (SSM)</a>
-            <a href="../bev/bev_guide.html">BEV Perception →</a>
+            <a href="../vla/vla_guide.html">Vision-Language-Action →</a>
         </span>
     </nav>
 

@@ -184,10 +184,10 @@
 <body>
     <nav class="module-nav" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 8 of 9</span>
+        <span class="module-nav-step">Module 7 of 7</span>
         <span class="module-nav-links">
-            <a href="../bev/bev_guide.html">← BEV Perception</a>
-            <a href="../robot-fm/robot_fm_guide.html">Robot Foundation Models →</a>
+            <a href="../moe/moe_guide.html">← Mixture-of-Experts LLMs</a>
+            <a href="../build-agent/build_agent_guide.html">Hands-on: build a personal agent →</a>
         </span>
     </nav>
 
@@ -294,7 +294,7 @@
             <div class="formula"><span class="fpart">chunk length = H / f</span><span class="fpart">re-plan period = e / f</span><span class="fpart">asynchronous: no pause if H / f ≥ max(e / f, T<sub>inf</sub>) + T<sub>inf</sub></span></div>
             <dl>
                 <dt>Read it aloud</dt><dd>"Chunk length is H over f; the re-plan period is e over f; asynchronously, the chunk must last the re-plan period plus the latency." H = actions predicted per call, f = control rate in Hz, e = actions executed before re-planning (e ≤ H), T<sub>inf</sub> = inference latency in seconds.</dd>
-                <dt>Why it exists</dt><dd>A 3.3B-parameter model cannot run 50 times a second on a robot. Chunks decouple the prediction rate (f / e) from the control rate (f), and give smoother, more consistent motion. If the next chunk is computed while the current one plays (asynchronous execution, or real-time chunking in §6.5), a new call can start every max(e/f, T<sub>inf</sub>), and the robot never runs dry if the current chunk also covers the wait: H/f ≥ max(e/f, T<sub>inf</sub>) + T<sub>inf</sub> (the robot-FM module's timeline widget simulates this). In strictly synchronous execution the robot instead pauses for T<sub>inf</sub> every cycle.</dd>
+                <dt>Why it exists</dt><dd>A 3.3B-parameter model cannot run 50 times a second on a robot. Chunks decouple the prediction rate (f / e) from the control rate (f), and give smoother, more consistent motion. If the next chunk is computed while the current one plays (asynchronous execution, or real-time chunking in §6.5), a new call can start every max(e/f, T<sub>inf</sub>), and the robot never runs dry if the current chunk also covers the wait: H/f ≥ max(e/f, T<sub>inf</sub>) + T<sub>inf</sub>. In strictly synchronous execution the robot instead pauses for T<sub>inf</sub> every cycle.</dd>
                 <dt>Tiny example</dt><dd><p class="ex">π0, f = 50 Hz, H = 50, e = 25: chunk = 50/50 = 1.0 s, re-plan every 25/50 = 0.5 s (2 Hz)</p><p class="ex">T_inf = 73 ms (RTX 4090): slack 500 − 73 = 427 ms per cycle</p><p class="ex">synchronous cycle = 73 + 500 = 573 ms → the robot waits 73/573 = 12.7% of the time</p><p class="ex">asynchronous: H/f = 1.0 s ≥ max(0.5, 0.073) + 0.073 = 0.573 s → no pause</p></dd>
                 <dt>Code</dt><dd><pre>chunk = policy(obs)                 # [H, action_dim], every e/f seconds
 for a in chunk[:e]:                 # execute e of H actions at f Hz
@@ -799,8 +799,8 @@ for i in range(K):
 
         <h2>9. Connections</h2>
         <ul>
-            <li><strong>Robot foundation models</strong> (next module): GR00T N1 keeps the VLM + flow-matching action head recipe, but its DiT cross-attends to a middle VLM layer, and thin per-embodiment encoders/decoders let one model drive many robots.</li>
-            <li><strong>BEV</strong> (previous module): robot VLAs feed per-camera ViT tokens straight into the VLM. Driving VLAs (Alpamayo) apply the same VLM + diffusion-decoder pattern to trajectories.</li>
+            <li><strong>Multi-embodiment models</strong>: NVIDIA GR00T N1 keeps the VLM + flow-matching action head recipe, but its DiT cross-attends to a middle VLM layer, and thin per-embodiment encoders/decoders let one model drive many robots.</li>
+            <li><strong>Driving</strong>: driving VLAs (Alpamayo) apply the same VLM + diffusion-decoder pattern to trajectories.</li>
             <li><strong>RL fine-tuning</strong>: flow-matching policies have no cheap exact log-likelihood, so standard policy-gradient recipes do not drop in directly. π*0.6's Recap sidesteps this by conditioning the policy on an advantage estimate instead.</li>
             <li><strong>World models</strong>: the flip side, p(next observation | action). π0.7's lightweight world model that generates visual subgoal images is one bridge between the two.</li>
         </ul>
@@ -844,7 +844,7 @@ for i in range(K):
         </div>
 
         <h2>Hands-On Exercises</h2>
-        <div class="build-box"><strong>Build it yourself.</strong> Start with the guided lab <a href="../labs/lab10.html"><code class="inline-code">labs/lab10.html</code></a>: implement the interpolation path, the velocity target and the loss, train a tiny velocity MLP on action chunks with two valid behaviours, write the Euler sampler, and execute chunks with re-planning. Check each step with <code class="inline-code">python labs/check.py 10</code> (the training step takes 5–20 s on a CPU), then do the exercises below.</div>
+        <div class="build-box"><strong>Build it yourself.</strong> Start with the guided lab <a href="../labs/lab09.html"><code class="inline-code">labs/lab09.html</code></a>: implement the interpolation path, the velocity target and the loss, train a tiny velocity MLP on action chunks with two valid behaviours, write the Euler sampler, and execute chunks with re-planning. Check each step with <code class="inline-code">python labs/check.py 10</code> (the training step takes 5–20 s on a CPU), then do the exercises below.</div>
         <p>Run from the <code class="inline-code">vla/</code> folder. All run on CPU in seconds.</p>
 
         <div class="exercise">
@@ -898,10 +898,10 @@ for i in range(K):
 
     <nav class="module-nav module-nav-bottom" aria-label="Module navigation (bottom)">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 8 of 9</span>
+        <span class="module-nav-step">Module 7 of 7</span>
         <span class="module-nav-links">
-            <a href="../bev/bev_guide.html">← BEV Perception</a>
-            <a href="../robot-fm/robot_fm_guide.html">Robot Foundation Models →</a>
+            <a href="../moe/moe_guide.html">← Mixture-of-Experts LLMs</a>
+            <a href="../build-agent/build_agent_guide.html">Hands-on: build a personal agent →</a>
         </span>
     </nav>
 

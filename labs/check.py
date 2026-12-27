@@ -21,7 +21,7 @@ Every lab is split into steps, and each step prints one line:
 
 The checks compare your code with independent references wherever possible:
 torch's own implementations (F.scaled_dot_product_attention,
-nn.MultiheadAttention with copied weights, F.conv2d, F.grid_sample, ...),
+nn.MultiheadAttention with copied weights, F.conv2d, ...),
 closed-form maths, worked examples from the guides, and brute-force Python
 loops. Everything is seeded, so a result is reproducible.
 
@@ -80,8 +80,7 @@ lab(5, "lab05_vlm_fusion.py", "VLM fusion")
 lab(6, "lab06_diffusion.py", "Diffusion")
 lab(7, "lab07_mamba_scan.py", "Mamba selective scan")
 lab(8, "lab08_moe_router.py", "MoE routing")
-lab(9, "lab09_bev_projection.py", "BEV projection")
-lab(10, "lab10_flow_matching.py", "Flow matching")
+lab(9, "lab09_flow_matching.py", "Flow matching")
 
 
 class CheckFailure(AssertionError):
@@ -1798,189 +1797,7 @@ def _check_capacity(lab):
 
 
 # ===========================================================================
-# Lab 09: BEV projection
-# ===========================================================================
-RIG_YAWS = (0.0, 60.0, 120.0, 180.0, -120.0, -60.0)   # front, front-left, ..., front-right
-
-
-def ref_ego_to_cam(yaw_deg, h):
-    """Independent construction: undo the yaw (Rz^T), then swap axes to (right, down, forward)."""
-    th = math.radians(yaw_deg)
-    rz = torch.tensor([[math.cos(th), -math.sin(th), 0.0],
-                       [math.sin(th), math.cos(th), 0.0],
-                       [0.0, 0.0, 1.0]], dtype=torch.float64)
-    swap = torch.tensor([[0.0, -1.0, 0.0], [0.0, 0.0, -1.0], [1.0, 0.0, 0.0]], dtype=torch.float64)
-    R = swap @ rz.T
-    T = torch.eye(4, dtype=torch.float64)
-    T[:3, :3] = R
-    T[:3, 3] = -R @ torch.tensor([0.0, 0.0, h], dtype=torch.float64)
-    return T
-
-
-def ref_project(points, K, T):
-    """Per-point loop in float64: returns uv [P, 2], depth [P]."""
-    uv, depth = [], []
-    K, T = K.double(), T.double()
-    for p in points.double():
-        pc = T[:3, :3] @ p + T[:3, 3]
-        z = pc[2].item()
-        zc = max(z, 1e-5)
-        uv.append([(K[0, 0] * pc[0] + K[0, 1] * pc[1]).item() / zc + K[0, 2].item(),
-                   (K[1, 1] * pc[1]).item() / zc + K[1, 2].item()])
-        depth.append(z)
-    return torch.tensor(uv, dtype=torch.float64), torch.tensor(depth, dtype=torch.float64)
-
-
-def ref_pillars(bev_h, bev_w, res, zs):
-    pts = []
-    for i in range(bev_h):
-        for j in range(bev_w):
-            pts.append([[(i - (bev_h - 1) / 2) * res, (j - (bev_w - 1) / 2) * res, z] for z in zs])
-    return torch.tensor(pts, dtype=torch.float64)
-
-
-def ref_bilinear(feat, xn, yn):
-    """Bilinear sample of feat [C, H, W] at normalized (xn, yn), align_corners=False, zero padding."""
-    C, H, W = feat.shape
-    ix, iy = ((xn + 1) * W - 1) / 2, ((yn + 1) * H - 1) / 2
-    x0, y0 = math.floor(ix), math.floor(iy)
-    out = torch.zeros(C, dtype=torch.float64)
-    for yy, wy in ((y0, 1 - (iy - y0)), (y0 + 1, iy - y0)):
-        for xx, wx in ((x0, 1 - (ix - x0)), (x0 + 1, ix - x0)):
-            if 0 <= xx < W and 0 <= yy < H:
-                out += wx * wy * feat[:, yy, xx].double()
-    return out
-
-
-def _rig(lab):
-    Ks = torch.stack([lab.make_intrinsics(500.0, 800, 448)] * 6)
-    Ts = torch.stack([lab.make_ego_to_cam(y, 1.6) for y in RIG_YAWS])
-    return Ks, Ts
-
-
-@step(9, "make_intrinsics / make_ego_to_cam")
-def _check_camera(lab):
-    K = lab.make_intrinsics(500.0, 800, 448)
-    expect_close(K, torch.tensor([[500.0, 0, 400], [0, 500, 224], [0, 0, 1]]), "make_intrinsics(500, 800, 448)")
-    for yaw in RIG_YAWS + (37.0,):
-        T = lab.make_ego_to_cam(yaw, 1.6)
-        expect_close(T, ref_ego_to_cam(yaw, 1.6), f"make_ego_to_cam(yaw={yaw}, h=1.6)",
-                     hint="rows of R = camera right, down, forward in ego coords; t = -R @ C")
-        R = T[:3, :3].double()
-        expect_close(R @ R.T, torch.eye(3, dtype=torch.float64), f"R R^T for yaw {yaw}")
-    p = torch.tensor([10.0, 2.0, 0.0, 1.0])
-    expect_close(lab.make_ego_to_cam(0.0, 1.6) @ p, torch.tensor([-2.0, 1.6, 10.0, 1.0]),
-                 "front camera: ego (10, 2, 0) -> camera (-2, 1.6, 10)")
-
-
-@step(9, "project_points: guide example + loop")
-def _check_project(lab):
-    K = torch.tensor([[500.0, 0, 400], [0, 500, 224], [0, 0, 1]])
-    res = lab.project_points(torch.tensor([[10.0, 2.0, 0.0]]), K, ref_ego_to_cam(0.0, 1.6).float())
-    expect(isinstance(res, tuple) and len(res) == 2, "project_points must return (uv, depth)")
-    uv, depth = res
-    expect_close(uv, torch.tensor([[300.0, 304.0]]), "guide example: pixel of (10, 2, 0) in the front camera",
-                 hint="u = f X / Z + cx, v = f Y / Z + cy with (X, Y, Z) = p_cam")
-    expect_close(depth, torch.tensor([10.0]), "guide example: depth")
-    K2 = torch.tensor([[450.0, 0, 390], [0, 520, 230], [0, 0, 1]])
-    T2 = ref_ego_to_cam(-35.0, 1.2).float()
-    pts = torch.randn(20, 3) * torch.tensor([10.0, 10.0, 1.0]) + torch.tensor([8.0, -5.0, 1.0])
-    uv, depth = lab.project_points(pts, K2, T2)
-    want_uv, want_d = ref_project(pts, K2, T2)
-    front = want_d > 0.5
-    expect_close(depth, want_d, "depth of 20 random points (yaw -35 deg, fx != fy)")
-    expect_close(uv[front], want_uv[front], "pixels of the random points in front of the camera",
-                 atol=1e-3, rtol=1e-5)
-
-
-@step(9, "bev_pillar_points vs a loop")
-def _check_pillars(lab):
-    for args in ((3, 4, 0.5, (0.0, 1.0, 2.0, 3.0)), (5, 2, 1.0, (-1.0, 2.0))):
-        got = lab.bev_pillar_points(*args)
-        expect_close(got, ref_pillars(*args), f"bev_pillar_points{args[:3]}",
-                     hint="cell (i, j): x = (i - (bev_h-1)/2) * res, y = (j - (bev_w-1)/2) * res")
-
-
-@step(9, "reference_points + visibility, 6 cameras")
-def _check_reference_points(lab):
-    Ks, Ts = _rig(lab)
-    pts = ref_pillars(10, 10, 4.0, (0.0, 1.0, 2.0, 3.0)).float()
-    pts[0, 0] = torch.tensor([10.0, 2.0, 0.0])          # the guide's point
-    res = lab.reference_points(pts, Ks, Ts, 448, 800)
-    expect(isinstance(res, tuple) and len(res) == 2, "reference_points must return (uv_norm, valid)")
-    uv, valid = res
-    expect_shape(uv, (6, 100, 4, 2), "uv_norm [N_cam, Q, N_z, 2]")
-    expect_shape(valid, (6, 100, 4), "valid [N_cam, Q, N_z]")
-    expect_close(uv[0, 0, 0], torch.tensor([-0.25, 0.357142857]), "guide example uv_norm (front camera)",
-                 atol=1e-4, hint="uv_norm = (2u / W - 1, 2v / H - 1)")
-    expect(bool(valid[0, 0, 0]) and not bool(valid[3, 0, 0]),
-           "the guide's point must be valid in the front camera and invalid in the rear one (Z < 0)")
-    want_valid = torch.zeros(6, 400, dtype=torch.bool)
-    want_uv = torch.zeros(6, 400, 2, dtype=torch.float64)
-    for c in range(6):
-        puv, d = ref_project(pts.reshape(-1, 3), Ks[c], ref_ego_to_cam(RIG_YAWS[c], 1.6))
-        u, v = puv[:, 0], puv[:, 1]
-        want_valid[c] = (d > 1e-5) & (u > 0) & (u < 800) & (v > 0) & (v < 448)
-        want_uv[c] = torch.stack([2 * u / 800 - 1, 2 * v / 448 - 1], -1)
-    expect_equal(valid.reshape(6, 400), want_valid, "valid mask",
-                 hint="valid = depth > 1e-5 and 0 < u < W and 0 < v < H")
-    m = want_valid
-    expect_close(uv.reshape(6, 400, 2)[m], want_uv[m], "uv_norm of the valid points", atol=1e-4)
-    hits = valid.any(dim=2).sum(0)
-    return f"cells seen by 0/1/2 cameras: {int((hits == 0).sum())}/{int((hits == 1).sum())}/{int((hits == 2).sum())}"
-
-
-@step(9, "sample_features: grid_sample vs bilinear")
-def _check_bev_sampling(lab):
-    feats = torch.randn(2, 3, 5, 7)
-    uv = torch.rand(2, 6, 2, 2) * 2.4 - 1.2             # includes points outside [-1, 1]
-    centre = torch.tensor([2 * (4 + 0.5) / 7 - 1, 2 * (1 + 0.5) / 5 - 1])
-    uv[0, 0, 0] = centre                                 # exactly at the centre of pixel (row 1, col 4)
-    got = lab.sample_features(feats, uv)
-    expect_shape(got, (2, 6, 2, 3), "sampled features [N_cam, Q, N_z, C]")
-    want = torch.zeros(2, 6, 2, 3, dtype=torch.float64)
-    for c in range(2):
-        for q in range(6):
-            for z in range(2):
-                want[c, q, z] = ref_bilinear(feats[c], uv[c, q, z, 0].item(), uv[c, q, z, 1].item())
-    expect_close(got[0, 0, 0], feats[0, :, 1, 4], "sample at the centre of pixel (row 1, col 4)",
-                 hint="use align_corners=False: -1 and +1 are the image EDGES, not pixel centres")
-    expect_close(got, want, "sampled features vs a brute-force bilinear loop",
-                 hint="grid_sample(features, uv_norm) returns [N_cam, C, Q, N_z]; permute to "
-                      "[N_cam, Q, N_z, C]")
-
-
-@step(9, "aggregate_views over cameras and heights")
-def _check_aggregate(lab):
-    sampled = torch.randn(3, 5, 2, 4)
-    valid = torch.rand(3, 5, 2) > 0.5
-    valid[:, 2] = False                                  # cell 2 is seen by nobody
-    got = lab.aggregate_views(sampled, valid)
-    want = torch.zeros(5, 4, dtype=torch.float64)
-    for q in range(5):
-        vals = [sampled[c, q, z].double() for c in range(3) for z in range(2) if valid[c, q, z]]
-        if vals:
-            want[q] = torch.stack(vals).mean(0)
-    expect_close(got, want, "BEV features [Q, C]",
-                 hint="average only over valid (camera, height) samples; unseen cells -> 0, not NaN")
-    # End to end on the toy rig: a constant feature map gives that constant wherever a camera sees.
-    Ks, Ts = _rig(lab)
-    pts = lab.bev_pillar_points(8, 8, 1.0)
-    uv, valid = lab.reference_points(pts, Ks, Ts, 448, 800)
-    feats = torch.ones(6, 2, 28, 50) * torch.arange(1.0, 7.0).view(6, 1, 1, 1)
-    bev = lab.aggregate_views(lab.sample_features(feats, uv), valid)
-    expect_shape(bev, (64, 2), "BEV features for an 8 x 8 grid")
-    seen = valid.any(dim=2).any(dim=0)
-    expect(bool((bev[~seen] == 0).all()), "cells no camera sees must stay 0")
-    expect(bool(((bev[seen] > 0) & (bev[seen] <= 6 + 1e-5)).all()),
-           "with camera c's feature map constant = c + 1, every seen cell must average to a value "
-           "in (0, 6] (below 1 only within half a feature pixel of an image edge, zero padding)")
-    return (f"8 m x 8 m grid around the car: {int((~seen).sum())} of 64 cells are seen by no camera "
-            f"(the ground right next to the car is below every image)")
-
-
-# ===========================================================================
-# Lab 10: flow matching
+# Lab 09: flow matching
 # ===========================================================================
 def ref_mode_chunks(horizon=8):
     h = torch.arange(horizon)
@@ -1989,7 +1806,7 @@ def ref_mode_chunks(horizon=8):
     return torch.stack([left, left * torch.tensor([1.0, -1.0])])
 
 
-@step(10, "interpolate + velocity_target")
+@step(9, "interpolate + velocity_target")
 def _check_fm_path(lab):
     noise, act = torch.randn(4, 8, 2), torch.randn(4, 8, 2)
     expect_close(lab.interpolate(noise, act, torch.zeros(4)), noise, "x_t at t = 0 (must be the noise)",
@@ -2006,7 +1823,7 @@ def _check_fm_path(lab):
                  atol=1e-4)
 
 
-@step(10, "flow_matching_loss")
+@step(9, "flow_matching_loss")
 def _check_fm_loss(lab):
     seen = {}
 
@@ -2023,7 +1840,7 @@ def _check_fm_loss(lab):
     expect_close(loss, ((0.3 * x_t + t[:, None, None] - (act - noise)) ** 2).mean(), "loss value")
 
 
-@step(10, "euler_sample: exact on a known field")
+@step(9, "euler_sample: exact on a known field")
 def _check_euler(lab):
     target = torch.randn(1, 8, 2)
 
@@ -2046,7 +1863,7 @@ def _check_euler(lab):
         expect_close(lab.euler_sample(net, noise.clone(), 10), x, "Euler with a random VelocityMLP")
 
 
-@step(10, "action chunks: windows, receding horizon")
+@step(9, "action chunks: windows, receding horizon")
 def _check_chunks(lab):
     traj = torch.arange(20.0).view(10, 2)
     for H, stride in ((4, 1), (3, 2), (10, 1)):
@@ -2071,7 +1888,7 @@ def _check_chunks(lab):
     return "12 actions, re-plan every 3 -> 4 policy calls"
 
 
-@step(10, "train on 2-mode demos; samples pick a mode")
+@step(9, "train on 2-mode demos; samples pick a mode")
 def _check_fm_training(lab):
     gen = torch.Generator().manual_seed(0)
     modes = ref_mode_chunks()

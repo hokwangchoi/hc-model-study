@@ -124,10 +124,10 @@
             <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle light or dark theme">◐ Theme</button>
         </div>
         <h1>Learning path</h1>
-        <p class="lead">Foundation-model architectures studied for GPU and edge inference: where the tensors go, what each operation costs, and which optimizations matter. Nine modules in order, a step-by-step Transformer primer, ten build-it-yourself coding labs, an efficiency cookbook, and two hands-on tutorials.</p>
+        <p class="lead">Foundation-model architectures studied for GPU and edge inference: where the tensors go, what each operation costs, and which optimizations matter. Seven modules in order, a step-by-step Transformer primer, nine build-it-yourself coding labs, an efficiency cookbook, and two hands-on tutorials.</p>
         <div class="stats">
-            <span><b>9</b> modules, each with an interactive guide, a runnable <code>.py</code> and a README</span>
-            <span><b>10</b> coding labs with an automatic checker</span>
+            <span><b>7</b> modules, each with an interactive guide, a runnable <code>.py</code> and a README</span>
+            <span><b>9</b> coding labs with an automatic checker</span>
             <span><b>2</b> hands-on tutorials: an LLM and an agent</span>
             <span>Runs on a CPU; <code>torch&gt;=2.1</code></span>
         </div>
@@ -155,11 +155,9 @@
                 <path class="edge tut" d="M185 210 C 230 210, 230 355, 268 355" marker-end="url(#art)"/>
                 <path class="edge" d="M418 70 C 455 70, 455 40, 498 40" marker-end="url(#ar)"/>
                 <path class="edge" d="M418 70 C 455 70, 455 120, 498 120" marker-end="url(#ar)"/>
-                <path class="edge" d="M418 70 C 455 70, 455 200, 498 200" marker-end="url(#ar)"/>
                 <path class="edge tut" d="M418 355 C 455 355, 455 355, 498 355" marker-end="url(#art)"/>
                 <path class="edge" d="M648 40 C 690 40, 690 95, 728 95" marker-end="url(#ar)"/>
                 <path class="edge" d="M648 120 C 690 120, 690 105, 728 105" marker-end="url(#ar)"/>
-                <path class="edge" d="M803 125 L803 203" marker-end="url(#ar)"/>
                 <!-- nodes: transformer -->
                 <a href="transformer/transformer_guide.html"><g class="node"><rect x="35" y="185" width="150" height="50" rx="10"/><text class="n" x="50" y="215">1</text><text x="62" y="215">Transformer</text></g></a>
                 <a href="vit/vit_guide.html"><g class="node"><rect x="268" y="45" width="150" height="50" rx="10"/><text class="n" x="283" y="75">2</text><text x="295" y="75">ViT</text></g></a>
@@ -168,16 +166,14 @@
                 <a href="build-llm/build_llm_guide.html"><g class="node tut"><rect x="268" y="330" width="150" height="50" rx="10"/><text class="n" x="281" y="360">T1</text><text x="303" y="360">Build an LLM</text></g></a>
                 <a href="vlm/vlm_guide.html"><g class="node"><rect x="498" y="15" width="150" height="50" rx="10"/><text class="n" x="513" y="45">3</text><text x="525" y="45">VLM</text></g></a>
                 <a href="diffusion/diffusion_guide.html"><g class="node"><rect x="498" y="95" width="150" height="50" rx="10"/><text class="n" x="513" y="125">4</text><text x="525" y="125">Diffusion (DiT)</text></g></a>
-                <a href="bev/bev_guide.html"><g class="node"><rect x="498" y="175" width="150" height="50" rx="10"/><text class="n" x="513" y="205">7</text><text x="525" y="205">BEV</text></g></a>
                 <a href="build-agent/build_agent_guide.html"><g class="node tut"><rect x="498" y="330" width="150" height="50" rx="10"/><text class="n" x="511" y="360">T2</text><text x="533" y="360">Build an agent</text></g></a>
-                <a href="vla/vla_guide.html"><g class="node"><rect x="728" y="75" width="150" height="50" rx="10"/><text class="n" x="743" y="105">8</text><text x="755" y="105">VLA</text></g></a>
-                <a href="robot-fm/robot_fm_guide.html"><g class="node"><rect x="728" y="205" width="150" height="50" rx="10"/><text class="n" x="743" y="235">9</text><text x="755" y="235">Robot FM</text></g></a>
+                <a href="vla/vla_guide.html"><g class="node"><rect x="728" y="75" width="150" height="50" rx="10"/><text class="n" x="743" y="105">7</text><text x="755" y="105">VLA</text></g></a>
                 <text class="lbl" x="110" y="260" text-anchor="middle">start here</text>
                 <text class="lbl" x="343" y="398" text-anchor="middle">T1: after module 1 + labs 01–03</text>
                 <text class="lbl" x="573" y="398" text-anchor="middle">T2: optional, suggested last</text>
             </svg>
         </div>
-        <p class="caption"><b>Recommended order:</b> Transformer primer → full Transformer guide → labs 01–03 → T1 Build an LLM → modules 2–8, each followed by its lab (04–10) → 9 Robot FM → T2 Build an agent (optional; it needs only T1, so any time after it works too). Keep the efficiency cookbook (E) open throughout as a reference. Mamba and MoE need only the Transformer, so you can take them earlier; the numbered order interleaves vision and language so each module reuses something recent.</p>
+        <p class="caption"><b>Recommended order:</b> Transformer primer → full Transformer guide → labs 01–03 → T1 Build an LLM → modules 2–7, each followed by its lab (04–09) → T2 Build an agent (optional; it needs only T1, so any time after it works too). Keep the efficiency cookbook (E) open throughout as a reference. Mamba and MoE need only the Transformer, so you can take them earlier; the numbered order interleaves vision and language so each module reuses something recent.</p>
     </div>
 </section>
 
@@ -230,24 +226,10 @@
             </li>
             <li class="card">
                 <div class="num">7</div>
-                <h3><a href="bev/bev_guide.html">BEV Perception</a></h3>
-                <p>Many cameras fused into one bird's-eye-view grid of tokens.</p>
-                <div class="meta-row"><span><b>Builds on:</b> ViT</span><span><b>Adds:</b> learnable BEV queries, deformable cross-attention, multi-camera token budgets</span></div>
-                <div class="links"><a href="bev/bev_guide.html">Open guide →</a><a href="bev/README.md">README</a></div>
-            </li>
-            <li class="card">
-                <div class="num">8</div>
                 <h3><a href="vla/vla_guide.html">Vision-Language-Action</a></h3>
                 <p>A VLM backbone plus an action expert that generates robot action chunks.</p>
                 <div class="meta-row"><span><b>Builds on:</b> VLM, Diffusion</span><span><b>Adds:</b> action expert, flow matching on action chunks, control-rate latency</span></div>
                 <div class="links"><a href="vla/vla_guide.html">Open guide →</a><a href="vla/README.md">README</a></div>
-            </li>
-            <li class="card">
-                <div class="num">9</div>
-                <h3><a href="robot-fm/robot_fm_guide.html">Robot Foundation Models</a></h3>
-                <p>A slow reasoning system and a fast action system, across robot bodies.</p>
-                <div class="meta-row"><span><b>Builds on:</b> VLA</span><span><b>Adds:</b> System 1 / System 2 split, heterogeneous inputs and outputs, multi-embodiment</span></div>
-                <div class="links"><a href="robot-fm/robot_fm_guide.html">Open guide →</a><a href="robot-fm/README.md">README</a></div>
             </li>
         </ol>
     </div>
@@ -260,9 +242,9 @@
         <ol class="track">
             <li class="card tut">
                 <div class="num">L</div>
-                <h3><a href="labs/index.html">Build-it-yourself labs</a><span class="badge">10 labs</span></h3>
-                <p>Fill-in-the-blank files that build the core of every module from scratch: attention, a transformer block, GPT generation with a KV cache, ViT, VLM fusion, diffusion, the Mamba scan, MoE routing, BEV projection and flow matching. A checker reports PASS / TODO / FAIL with hints; solutions are included.</p>
-                <div class="meta-row"><span><b>After:</b> each matching module (01–03 after the full Transformer guide, 04–10 after modules 2–8)</span><span><b>Adds:</b> the ability to write each model's core yourself</span></div>
+                <h3><a href="labs/index.html">Build-it-yourself labs</a><span class="badge">9 labs</span></h3>
+                <p>Fill-in-the-blank files that build the core of every module from scratch: attention, a transformer block, GPT generation with a KV cache, ViT, VLM fusion, diffusion, the Mamba scan, MoE routing and flow matching. A checker reports PASS / TODO / FAIL with hints; solutions are included.</p>
+                <div class="meta-row"><span><b>After:</b> each matching module (01–03 after the full Transformer guide, 04–09 after modules 2–7)</span><span><b>Adds:</b> the ability to write each model's core yourself</span></div>
                 <div class="links"><a href="labs/index.html">Lab list →</a><span><code>python labs/check.py 1</code></span></div>
             </li>
             <li class="card tut">
@@ -283,7 +265,7 @@
                 <div class="num">T2</div>
                 <h3><a href="build-agent/build_agent_guide.html">Build a personal agent</a><span class="badge">tutorial</span></h3>
                 <p>A tool-use loop on the Claude Messages API with notes search, memory, guardrails and evals. A scripted mock model runs everything offline.</p>
-                <div class="meta-row"><span><b>When:</b> optional, any time after Build an LLM; suggested last, after Robot FM</span><span><b>Adds:</b> agent loop, safe tools, BM25 retrieval, guardrails, evaluation, Agent SDK and MCP</span></div>
+                <div class="meta-row"><span><b>When:</b> optional, any time after Build an LLM; suggested last, after VLA</span><span><b>Adds:</b> agent loop, safe tools, BM25 retrieval, guardrails, evaluation, Agent SDK and MCP</span></div>
                 <div class="links"><a href="build-agent/build_agent_guide.html">Open guide →</a><a href="build-agent/README.md">README</a><span><code>python evals.py</code></span></div>
             </li>
         </ol>
@@ -316,8 +298,7 @@
                     <tr><td><b>2</b></td><td>2 ViT · 3 VLM</td><td>Transformer</td></tr>
                     <tr><td><b>3</b></td><td>4 Diffusion</td><td>Build an LLM, ViT</td></tr>
                     <tr><td><b>4</b></td><td>5 Mamba · 6 MoE</td><td>VLM, Diffusion</td></tr>
-                    <tr><td><b>5</b></td><td>7 BEV · 8 VLA</td><td>Mamba, MoE</td></tr>
-                    <tr><td><b>6</b></td><td>9 Robot FM · E cookbook (review) · T2 Build an agent (optional)</td><td>BEV, VLA, and the Transformer again</td></tr>
+                    <tr><td><b>5</b></td><td>7 VLA · E cookbook (review) · T2 Build an agent (optional)</td><td>Mamba, MoE, and the Transformer again</td></tr>
                 </tbody>
             </table>
         </div>

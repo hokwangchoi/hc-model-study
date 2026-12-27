@@ -53,8 +53,7 @@ import labcells  # noqa: E402  (labs/tools/labcells.py, standard library only)
 LAB_FILES = {
     1: "lab01_attention.py", 2: "lab02_transformer_block.py", 3: "lab03_gpt_generate.py",
     4: "lab04_vit.py", 5: "lab05_vlm_fusion.py", 6: "lab06_diffusion.py",
-    7: "lab07_mamba_scan.py", 8: "lab08_moe_router.py", 9: "lab09_bev_projection.py",
-    10: "lab10_flow_matching.py",
+    7: "lab07_mamba_scan.py", 8: "lab08_moe_router.py", 9: "lab09_flow_matching.py",
 }
 DEFAULT_PORT = 8765
 MAX_BODY = 4 * 1024 * 1024

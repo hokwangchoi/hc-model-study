@@ -6,7 +6,7 @@
 
 Writes
     labs/index.html                     the lab hub (rendered from labs/README.md)
-    labs/lab01.html ... lab10.html      one page per lab (maths, hints, code cells)
+    labs/lab01.html ... lab09.html      one page per lab (maths, hints, code cells)
     labs/notebooks/labNN_<name>.ipynb   one Jupyter / Colab notebook per lab
 
 Reads labs/labNN_*.py (run it on the untouched skeletons: the code cells are
@@ -93,17 +93,12 @@ SCRATCH = {
        "print(idx)\n"
        "print(load_balancing_loss(probs, idx))\n"
        "expert_capacity(6, 4, 2, 1.25)",
-    9: "# Try the geometry here (Run the cells above first).\n"
-       "K = make_intrinsics(500.0, 800, 448)\n"
-       "T = make_ego_to_cam(0.0, 1.6)\n"
-       "uv, depth = project_points(torch.tensor([[10.0, 2.0, 0.0]]), K, T)\n"
-       "uv, depth                                # guide: (300, 304), depth 10",
-    10: "# Try the pieces here (Run the cells above first).\n"
-        "a = mode_chunks()[:1]                    # [1, H, 2]\n"
-        "eps = torch.randn_like(a)\n"
-        "print(interpolate(eps, a, torch.tensor([0.5])).shape)\n"
-        "print(chunk_trajectory(torch.arange(10.0)[:, None], horizon=4).shape)\n"
-        "rollout_chunks(lambda step: torch.full((4, 1), float(step)), n_actions=6, n_exec=3)",
+    9: "# Try the pieces here (Run the cells above first).\n"
+       "a = mode_chunks()[:1]                    # [1, H, 2]\n"
+       "eps = torch.randn_like(a)\n"
+       "print(interpolate(eps, a, torch.tensor([0.5])).shape)\n"
+       "print(chunk_trajectory(torch.arange(10.0)[:, None], horizon=4).shape)\n"
+       "rollout_chunks(lambda step: torch.full((4, 1), float(step)), n_actions=6, n_exec=3)",
 }
 
 
@@ -425,7 +420,7 @@ def link_label(href):
         "transformer_guide.html": "Transformer guide", "build_llm_guide.html": "Build an LLM",
         "vit_guide.html": "ViT guide", "vlm_guide.html": "VLM guide",
         "diffusion_guide.html": "Diffusion guide", "mamba_guide.html": "Mamba guide",
-        "moe_guide.html": "MoE guide", "bev_guide.html": "BEV guide", "vla_guide.html": "VLA guide",
+        "moe_guide.html": "MoE guide", "vla_guide.html": "VLA guide",
     }.get(name, name)
     return nice + (f" #{frag}" if frag else "")
 

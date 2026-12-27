@@ -14,7 +14,7 @@
 <body data-page="lab" data-lab="7">
 <nav class="module-nav" aria-label="Lab navigation">
     <a href="../index.html">⌂ Learning path</a>
-    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 07 of 10</span>
+    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 07 of 9</span>
     <span class="module-nav-links"><a href="lab06.html">← Lab 06</a><a href="../mamba/mamba_guide.html" title="Read this before the lab">Read first: Mamba guide</a><a href="lab08.html">Lab 08: MoE routing →</a></span>
 </nav>
 <div class="runbar" id="runbar">
@@ -33,7 +33,7 @@
 
 <header class="page-head">
     <div class="container">
-        <p class="kicker">Hands-on lab 07 of 10 · Mamba selective scan</p>
+        <p class="kicker">Hands-on lab 07 of 9 · Mamba selective scan</p>
         <h1>Mamba&#x27;s selective scan: sequential, parallel and recurrent</h1>
         <p class="subtitle">Implement the core of a Mamba layer, the selective state-space scan, three ways that must agree:</p>
 <ul class="lead-list"><li>a sequential loop over time (the definition),</li><li>a parallel prefix scan in <code>O(log L)</code> rounds (how training runs),</li><li>a one-token recurrent step with a fixed-size state (how generation runs). The projections around the scan (<code>in_proj</code>, conv, gating) are ordinary layers and are left out.</li></ul>
@@ -169,7 +169,7 @@ y_par = selective_scan_parallel(x, delta, A, B, C)
 
 <nav class="module-nav module-nav-bottom" aria-label="Lab navigation">
     <a href="../index.html">⌂ Learning path</a>
-    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 07 of 10</span>
+    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 07 of 9</span>
     <span class="module-nav-links"><a href="lab06.html">← Lab 06</a><a href="../mamba/mamba_guide.html" title="Read this before the lab">Read first: Mamba guide</a><a href="lab08.html">Lab 08: MoE routing →</a></span>
 </nav>
 <footer class="page-foot"><p>Generated from <a href="lab07_mamba_scan.py">labs/lab07_mamba_scan.py</a> by <span class="cmd">labs/tools/build_pages.py</span> · <a href="index.html">all labs</a> · <a href="../index.html">learning path</a></p></footer>

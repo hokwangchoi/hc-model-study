@@ -824,7 +824,7 @@ for step in range(max_steps):
             <li><strong>Gradient accumulation.</strong><span class="tag hard">hard</span> Replace one batch of 32 with two micro-batches of 16 whose losses are each divided by 2. Self-check: with the same 32 sequences, the accumulated gradients match the single-batch gradients, <code>torch.allclose(g1, g2, atol=1e-6)</code> for every parameter.</li>
         </ol>
         <h3>What next</h3>
-        <p><strong>Continue the main track:</strong> <a href="../vit/vit_guide.html">Vision Transformer</a> (Module 2), which reuses this block on image patches. <strong>Optional side trip:</strong> <a href="../build-agent/build_agent_guide.html">Build a personal agent</a> needs only this tutorial; the learning path suggests it after Robot Foundation Models.</p>
+        <p><strong>Continue the main track:</strong> <a href="../vit/vit_guide.html">Vision Transformer</a> (Module 2), which reuses this block on image patches. <strong>Optional side trip:</strong> <a href="../build-agent/build_agent_guide.html">Build a personal agent</a> needs only this tutorial; the learning path suggests it after Vision-Language-Action.</p>
     </div>
 </section>
 

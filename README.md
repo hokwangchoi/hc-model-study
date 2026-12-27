@@ -2,16 +2,15 @@
 
 Deep dives into ML model architectures — focused on **inference optimization** for GPU and edge deployment.
 
-**Start here: open [`index.html`](./index.html)** in a browser for the learning path. It shows the nine modules in order with their prerequisites, the labs, the efficiency cookbook, the two hands-on tutorials, how to study each module, and a suggested weekly cadence.
+**Start here: open [`index.html`](./index.html)** in a browser for the learning path. It shows the seven modules in order with their prerequisites, the labs, the efficiency cookbook, the two hands-on tutorials, how to study each module, and a suggested weekly cadence.
 
 **Recommended order:**
 1. [Transformer, step by step](./transformer/transformer_step_by_step.html), a primer that follows 3 tokens through a GPT with real numbers;
 2. the full [Transformer guide](./transformer/transformer_guide.html);
 3. [labs](./labs/) 01–03;
 4. [Build an LLM from scratch](./build-llm/);
-5. ViT → VLM → Diffusion → Mamba → MoE → BEV → VLA, each followed by its lab (04–10);
-6. [Robot Foundation Models](./robot-fm/) (no lab);
-7. [Build a personal agent](./build-agent/), optional: it needs only Build an LLM, so any time after step 4 works, but it is suggested at the end.
+5. ViT → VLM → Diffusion → Mamba → MoE → VLA, each followed by its lab (04–09);
+6. [Build a personal agent](./build-agent/), optional: it needs only Build an LLM, so any time after step 4 works, but it is suggested at the end.
 
 Keep the [memory & inference efficiency cookbook](./efficient-inference/efficiency_guide.html) open throughout as a reference; it recaps every optimization idea of the path.
 
@@ -65,16 +64,14 @@ Then do the guide's exercises, take its self-check, and retake the self-check a 
 | 4 | [Diffusion Models (DiT)](./diffusion/) | ✅ Complete | Iterative denoising, adaLN-Zero, DDIM/flow matching, step reduction |
 | 5 | [State Space Models (Mamba)](./mamba/) | ✅ Complete | Selective scan, dual-mode (parallel/recurrent), no KV cache |
 | 6 | [Mixture-of-Experts LLMs](./moe/) | ✅ New | Top-k expert routing, total vs. active parameters, expert parallelism, MLA's compressed KV cache |
-| 7 | [Multi-camera Tokenizers (BEV)](./bev/) | ✅ Complete | BEVFormer-style: learnable queries + deformable cross-attention |
-| 8 | [Vision-Language-Action (VLA)](./vla/) | ✅ Complete | Pi0-style: VLM + action expert, flow matching on action chunks |
-| 9 | [Robot Foundation Models](./robot-fm/) | ✅ Complete | GR00T N1-style: System 1/2 + heterogeneous I/O for multi-embodiment |
+| 7 | [Vision-Language-Action (VLA)](./vla/) | ✅ Complete | Pi0-style: VLM + action expert, flow matching on action chunks |
 
 ### Hands-on track
 
 | Tutorial | When | What you build |
 |----------|------|----------------|
 | [Transformer, step by step](./transformer/transformer_step_by_step.html) | first, before the full Transformer guide | A picture-first walkthrough of every operation in a GPT on a 3-token toy; every number is reproduced by `transformer/step_by_step.py`. |
-| [Build-it-yourself labs](./labs/) | after each module: 01–03 after the full Transformer guide, 04–10 after modules 2–8 | 10 fill-in-the-blank labs (attention → flow matching) with `python labs/check.py N` giving PASS / TODO / FAIL and hints; solutions in `labs/solutions/`. |
+| [Build-it-yourself labs](./labs/) | after each module: 01–03 after the full Transformer guide, 04–09 after modules 2–7 | 9 fill-in-the-blank labs (attention → flow matching) with `python labs/check.py N` giving PASS / TODO / FAIL and hints; solutions in `labs/solutions/`. |
 | [Build an LLM from scratch](./build-llm/) | after labs 01–03, before module 2 | Byte-level BPE, a GPT decoder (RMSNorm, RoPE, SwiGLU, tied embeddings), pretraining, sampling, a tested KV cache and SFT. One file; trains on a laptop CPU in 1–3 minutes, no downloads. |
 | [Memory & inference efficiency cookbook](./efficient-inference/) | reference throughout, from the Transformer module on; review at the end | "Will it fit?" calculator, roofline, and quantization, KV cache, FlashAttention, paged KV, speculative decoding, LoRA and checkpointing, with a runnable lab. |
 | [Build a personal agent](./build-agent/) | last, optional (needs only Build an LLM, so any time after it) | A tool-use loop on the Claude Messages API with notes search (BM25), file-based memory, guardrails and scripted evals; an offline mock model runs everything without an API key. |
@@ -147,7 +144,7 @@ model-name/                 # one folder per main-track module
 └── requirements.txt
 build-llm/                  # hands-on: build_llm_guide.html, build_llm.py
 build-agent/                # hands-on: build_agent_guide.html, agent.py, mock_llm.py, evals.py, sample_notes/
-labs/                       # build-it-yourself: lab01..lab10 skeletons, check.py, solutions/
+labs/                       # build-it-yourself: lab01..lab09 skeletons, check.py, solutions/
 efficient-inference/        # efficiency cookbook: efficiency_guide.html, efficient_inference.py
 transformer/transformer_step_by_step.html  # gentle primer (start here)
 ```
@@ -206,7 +203,7 @@ Model families worth studying beyond this repo, as of Oct 2026, each with one or
 | **Interactive / action-conditioned world models** | [Genie](https://arxiv.org/abs/2402.15391), [Dreamer 4](https://arxiv.org/abs/2509.24527) | Video world models are becoming simulators for training and evaluating robot and driving policies. Streaming generation mixes LLM-style decode (rolling KV cache) with few-step diffusion. |
 | **Video diffusion transformers** | [Wan](https://arxiv.org/abs/2503.20314), [HunyuanVideo](https://arxiv.org/abs/2412.03603) | A few seconds of video is tens of thousands of tokens, so attention dominates; sparse attention, step caching and step distillation are the levers. The backbone of most generative world models. |
 | **JEPA-style latent predictive models** | [V-JEPA 2](https://arxiv.org/abs/2506.09985), [LeJEPA](https://arxiv.org/abs/2511.08544) | Predict in feature space instead of pixels: no decoder and no denoising loop, so planning becomes large batched predictor passes (compute-bound GEMMs). |
-| **Feed-forward 3D reconstruction** | [VGGT](https://arxiv.org/abs/2503.11651), [Depth Anything 3](https://arxiv.org/abs/2511.10647) | One transformer pass predicts cameras, depth and point maps from many images; global attention across frames makes multi-view inference an attention and memory problem, relevant to [BEV](./bev/) and robotics. |
+| **Feed-forward 3D reconstruction** | [VGGT](https://arxiv.org/abs/2503.11651), [Depth Anything 3](https://arxiv.org/abs/2511.10647) | One transformer pass predicts cameras, depth and point maps from many images; global attention across frames makes multi-view inference an attention and memory problem, relevant to multi-camera perception and robotics. |
 | **Self-supervised vision backbones** | [DINOv3](https://arxiv.org/abs/2508.10104) | Frozen dense features reused by 3D, planning and VLA models; high-resolution token counts and low-precision numerics decide whether they run well on edge GPUs. |
 
 ---

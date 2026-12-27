@@ -516,7 +516,7 @@
 <body>
     <nav class="module-nav" aria-label="Module navigation">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 2 of 9</span>
+        <span class="module-nav-step">Module 2 of 7</span>
         <span class="module-nav-links">
             <a href="../transformer/transformer_guide.html">← Transformer</a>
             <a href="../vlm/vlm_guide.html">Vision-Language Models →</a>
@@ -573,7 +573,7 @@
             <div class="key-insight-title">⏱️ ViT in one minute</div>
             <p>Until 2020, computer vision meant CNNs: small filters slid across the image, building up from edges to objects layer by layer. ViT asked a blunt question: <em>what if we feed an image to the same Transformer encoder used for text?</em> The recipe: cut a 224×224 image into a 14×14 grid of 16×16-pixel patches, turn each patch into a 768-dim vector with one matrix multiply, prepend one extra learnable [CLS] slot, add a learned position vector to every slot, run 12 standard encoder blocks over the resulting 197 tokens, and read the class out of the [CLS] slot. That's the whole model.</p>
             <p><strong>What's new compared with Module 1:</strong> only three things. (1) A patch front-end replaces the tokenizer and embedding table. (2) A [CLS] read-out replaces the LM head. (3) Position embeddings index a 2D grid. Everything in between (attention, FFN, LayerNorm, residuals) is the block you already know, minus the causal mask and the KV cache.</p>
-            <p><strong>Why it matters next:</strong> a ViT (or a descendant such as SigLIP or the Qwen-VL vision tower) is the vision encoder in the <a href="../vlm/vlm_guide.html">VLM</a>, VLA and robot-FM modules that follow.</p>
+            <p><strong>Why it matters next:</strong> a ViT (or a descendant such as SigLIP or the Qwen-VL vision tower) is the vision encoder in the <a href="../vlm/vlm_guide.html">VLM</a> and VLA modules that follow.</p>
         </div>
 
         <!-- Section 1: Notation -->
@@ -1735,7 +1735,7 @@ python vit.py</code></pre>
 
     <nav class="module-nav module-nav-bottom" aria-label="Module navigation (bottom)">
         <a href="../index.html">⌂ Learning path</a>
-        <span class="module-nav-step">Module 2 of 9</span>
+        <span class="module-nav-step">Module 2 of 7</span>
         <span class="module-nav-links">
             <a href="../transformer/transformer_guide.html">← Transformer</a>
             <a href="../vlm/vlm_guide.html">Vision-Language Models →</a>

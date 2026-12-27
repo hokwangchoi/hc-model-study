@@ -14,8 +14,8 @@
 <body data-page="lab" data-lab="8">
 <nav class="module-nav" aria-label="Lab navigation">
     <a href="../index.html">⌂ Learning path</a>
-    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 08 of 10</span>
-    <span class="module-nav-links"><a href="lab07.html">← Lab 07</a><a href="../moe/moe_guide.html" title="Read this before the lab">Read first: MoE guide</a><a href="lab09.html">Lab 09: BEV projection →</a></span>
+    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 08 of 9</span>
+    <span class="module-nav-links"><a href="lab07.html">← Lab 07</a><a href="../moe/moe_guide.html" title="Read this before the lab">Read first: MoE guide</a><a href="lab09.html">Lab 09: Flow matching →</a></span>
 </nav>
 <div class="runbar" id="runbar">
     <div class="container runbar-inner">
@@ -33,7 +33,7 @@
 
 <header class="page-head">
     <div class="container">
-        <p class="kicker">Hands-on lab 08 of 10 · MoE routing</p>
+        <p class="kicker">Hands-on lab 08 of 9 · MoE routing</p>
         <h1>Mixture-of-Experts routing and dispatch</h1>
         <p class="subtitle">An MoE layer replaces the one FFN of a block with E expert FFNs and a router that sends each token to only k of them. You build the two router types used today (softmax top-k: Mixtral, Qwen-MoE; sigmoid top-k with a balancing bias: DeepSeek-V3), the auxiliary load-balancing loss, two ways to dispatch tokens to experts (a simple per-expert loop, and the sort-and-scatter layout that grouped-GEMM kernels use), and capacity-limited dispatch with token dropping.</p>
         <div class="meta"><span><b>Time:</b> 60-90 min</span><span><b>Check:</b> <span class="cmd">python labs/check.py 8</span></span></div>
@@ -163,8 +163,8 @@ expert_capacity(6, 4, 2, 1.25)</textarea></div><div class="cell-actions"><button
 
 <nav class="module-nav module-nav-bottom" aria-label="Lab navigation">
     <a href="../index.html">⌂ Learning path</a>
-    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 08 of 10</span>
-    <span class="module-nav-links"><a href="lab07.html">← Lab 07</a><a href="../moe/moe_guide.html" title="Read this before the lab">Read first: MoE guide</a><a href="lab09.html">Lab 09: BEV projection →</a></span>
+    <span class="module-nav-step"><a href="index.html">Labs</a> · Lab 08 of 9</span>
+    <span class="module-nav-links"><a href="lab07.html">← Lab 07</a><a href="../moe/moe_guide.html" title="Read this before the lab">Read first: MoE guide</a><a href="lab09.html">Lab 09: Flow matching →</a></span>
 </nav>
 <footer class="page-foot"><p>Generated from <a href="lab08_moe_router.py">labs/lab08_moe_router.py</a> by <span class="cmd">labs/tools/build_pages.py</span> · <a href="index.html">all labs</a> · <a href="../index.html">learning path</a></p></footer>
 <script type="application/json" id="lab-data">{"lab": 8, "file": "lab08_moe_router.py", "title": "Mixture-of-Experts routing and dispatch", "check": "python labs/check.py 8", "notebook": "notebooks/lab08_moe_router.ipynb", "colab": "https://colab.research.google.com/github/hokwangchoi/hc-model-study/blob/master/labs/notebooks/lab08_moe_router.ipynb", "solution": "solutions/lab08_moe_router.py", "cells": [{"id": "imports", "kind": "header", "todo": false}, {"id": "softmax_topk_router", "kind": "code", "todo": true}, {"id": "sigmoid_topk_router", "kind": "code", "todo": true}, {"id": "load_balancing_loss", "kind": "code", "todo": true}, {"id": "Expert", "kind": "code", "todo": false}, {"id": "make_experts", "kind": "code", "todo": false}, {"id": "dispatch_loop", "kind": "code", "todo": true}, {"id": "dispatch_sorted", "kind": "code", "todo": true}, {"id": "expert_capacity", "kind": "code", "todo": true}, {"id": "dispatch_with_capacity", "kind": "code", "todo": true}], "scratch": "# Try the routers here (Run the cells above first).\nlogits = torch.randn(6, 4)              # 6 tokens, 4 experts\nw, idx, probs = softmax_topk_router(logits, k=2)\nprint(idx)\nprint(load_balancing_loss(probs, idx))\nexpert_capacity(6, 4, 2, 1.25)"}</script>

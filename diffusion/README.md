@@ -12,7 +12,7 @@ recipe drives the action expert of VLAs such as π0. For the diffusion math itse
 
 | File | Description |
 |------|-------------|
-| [diffusion_guide.html](./diffusion_guide.html) | Interactive visual guide (open in browser): Module 4 of 9, with a noise-level explorer, calculator, self-check and exercises |
+| [diffusion_guide.html](./diffusion_guide.html) | Interactive visual guide (open in browser): Module 4 of 7, with a noise-level explorer, calculator, self-check and exercises |
 | [diffusion.py](./diffusion.py) | Reference implementation with annotations |
 
 ## Quick Start
@@ -275,7 +275,7 @@ Flow matching on a transformer is the **action expert** of π0 (Black et al., 20
   mixed in with an MLP, not adaLN
 - Sampling: 10 Euler steps → action chunk
 
-Covered in Module 8 (VLA).
+Covered in Module 7 (VLA).
 
 ## References
 

@@ -4,7 +4,7 @@ GPU inference study guide for Vision Transformer (ViT) architecture.
 
 ## Contents
 
-- **vit_guide.html** — Interactive visual guide (Module 2 of 9): diagrams, a position-embedding widget, a FLOPs/params calculator that matches `vit.py`, GPU optimization notes, a self-check quiz and exercises
+- **vit_guide.html** — Interactive visual guide (Module 2 of 7): diagrams, a position-embedding widget, a FLOPs/params calculator that matches `vit.py`, GPU optimization notes, a self-check quiz and exercises
 - **vit.py** — Reference PyTorch implementation with detailed comments, a MAC/FLOP counter, and two sanity checks (Conv2d ≡ patchify + Linear; patch shuffle without position embeddings)
 
 ## Quick Start

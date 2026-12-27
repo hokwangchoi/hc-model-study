@@ -1,4 +1,4 @@
-"""Lab 10: flow matching for multimodal action chunks (pi0-style action head)
+"""Lab 09: flow matching for multimodal action chunks (pi0-style action head) (reference solution)
 
 Goal
 ----
@@ -46,9 +46,9 @@ Read alongside
   ../diffusion/diffusion_guide.html   3.2 Flow matching, the modern alternative
   ../vla/vla.py                 euler_integrate, Pi0.compute_loss / generate_action
 
-Run:  python labs/lab10_flow_matching.py   (or: python labs/check.py 10)
+Run:  python labs/lab09_flow_matching.py   (or: python labs/check.py 9)
 The training step takes about 5-20 s on a CPU.
-Hints are graded (Hint 1 first). Solution: labs/solutions/lab10_flow_matching.py
+Hints are graded (Hint 1 first). Solution: labs/solutions/lab09_flow_matching.py
 """
 
 import math
@@ -66,22 +66,20 @@ def interpolate(noise: torch.Tensor, actions: torch.Tensor, t: torch.Tensor) -> 
 
     noise, actions: [B, H, d_a];  t: [B] floats in [0, 1] (one time per sample).
     """
-    # Hint 1: reshape t to [B, 1, 1] so it broadcasts over the chunk.
-    # Hint 2: t = t.view(-1, *([1] * (actions.dim() - 1)))
-    raise NotImplementedError  # TODO
+    t = t.view(-1, *([1] * (actions.dim() - 1)))          # [B, 1, 1]
+    return (1 - t) * noise + t * actions
 
 
 def velocity_target(noise: torch.Tensor, actions: torch.Tensor) -> torch.Tensor:
     """v = d x_t / dt = actions - noise."""
-    # Hint 1: differentiate x_t = (1 - t) * noise + t * actions with respect to t.
-    raise NotImplementedError  # TODO
+    return actions - noise
 
 
 def flow_matching_loss(model: nn.Module, actions: torch.Tensor, noise: torch.Tensor,
                        t: torch.Tensor) -> torch.Tensor:
     """Scalar MSE between model(x_t, t) and the velocity target."""
-    # Hint 1: x_t = interpolate(noise, actions, t); return F.mse_loss(model(x_t, t), velocity_target(...))
-    raise NotImplementedError  # TODO
+    x_t = interpolate(noise, actions, t)
+    return F.mse_loss(model(x_t, t), velocity_target(noise, actions))
 
 
 # ---------------------------------------------------------------------------
@@ -141,11 +139,21 @@ def train_flow_matching(model: nn.Module, chunks: torch.Tensor, steps: int = 200
     t ~ Uniform(0, 1) [batch_size], Adam update. Use a torch.Generator seeded
     with `seed` for the random draws. Returns the per-step losses (floats).
     """
-    # Hint 1: the same loop as lab 06's train_denoiser, with continuous t:
-    #         t = torch.rand(batch_size, generator=g)
-    # Hint 2: a = chunks[torch.randint(0, len(chunks), (batch_size,), generator=g)]
-    #         noise = torch.randn(a.shape, generator=g)
-    raise NotImplementedError  # TODO
+    g = torch.Generator().manual_seed(seed)
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    losses = []
+    model.train()
+    for _ in range(steps):
+        a = chunks[torch.randint(0, len(chunks), (batch_size,), generator=g)]
+        noise = torch.randn(a.shape, generator=g)
+        t = torch.rand(batch_size, generator=g)
+        loss = flow_matching_loss(model, a, noise, t)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        losses.append(loss.item())
+    model.eval()
+    return losses
 
 
 # ---------------------------------------------------------------------------
@@ -158,10 +166,12 @@ def euler_sample(model: nn.Module, noise: torch.Tensor, n_steps: int = 10) -> to
     Step i (i = 0 .. n_steps - 1) evaluates the model at t_i = i / n_steps, passed
     as a float tensor [B], and moves x by velocity * (1 / n_steps).
     """
-    # Hint 1: x = noise; dt = 1.0 / n_steps; loop i over range(n_steps).
-    # Hint 2: t = torch.full((x.shape[0],), i * dt); x = x + model(x, t) * dt
-    #         (never evaluate at t = 1: some exact velocity fields divide by 1 - t.)
-    raise NotImplementedError  # TODO
+    x = noise
+    dt = 1.0 / n_steps
+    for i in range(n_steps):
+        t = torch.full((x.shape[0],), i * dt, dtype=x.dtype, device=x.device)
+        x = x + model(x, t) * dt
+    return x
 
 
 # ---------------------------------------------------------------------------
@@ -172,9 +182,7 @@ def chunk_trajectory(traj: torch.Tensor, horizon: int, stride: int = 1) -> torch
 
     Window c starts at step c * stride; num_chunks = (T_demo - horizon) // stride + 1.
     """
-    # Hint 1: a loop with torch.stack works; Tensor.unfold does it in one call.
-    # Hint 2: traj.unfold(0, horizon, stride) is [num_chunks, d_a, horizon]; transpose the last two.
-    raise NotImplementedError  # TODO
+    return traj.unfold(0, horizon, stride).transpose(1, 2)
 
 
 def rollout_chunks(policy, n_actions: int, n_exec: int):
@@ -186,10 +194,14 @@ def rollout_chunks(policy, n_actions: int, n_exec: int):
     Returns (actions [n_actions, d_a], call_steps: list of the `step` values passed
     to the policy).
     """
-    # Hint 1: step = 0; while step < n_actions: chunk = policy(step); take
-    #         chunk[:min(n_exec, n_actions - step)]; step += that many.
-    # Hint 2: collect the pieces in a list and torch.cat them at the end.
-    raise NotImplementedError  # TODO
+    pieces, call_steps, step = [], [], 0
+    while step < n_actions:
+        chunk = policy(step)
+        call_steps.append(step)
+        take = min(n_exec, n_actions - step, chunk.shape[0])
+        pieces.append(chunk[:take])
+        step += take
+    return torch.cat(pieces, dim=0), call_steps
 
 
 if __name__ == "__main__":

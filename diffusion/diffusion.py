@@ -472,7 +472,7 @@ class FlowMatchingTrainer:
     VLA / robot modules of this repo). SD3 / FLUX write it the other way round
     (x_t = (1-t)·x_data + t·ε, so their t=1 is noise); the velocity flips sign.
 
-    Used by: Stable Diffusion 3, FLUX, π0 (the VLA covered in Module 8).
+    Used by: Stable Diffusion 3, FLUX, π0 (the VLA covered in Module 7).
     """
     @staticmethod
     def training_step(model: DiT, x_data: torch.Tensor,

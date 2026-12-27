@@ -4,7 +4,7 @@ Based on [**π0 (Black et al., Physical Intelligence, 2024)**](https://arxiv.org
 
 Related: [RT-2](https://arxiv.org/abs/2307.15818) (actions as text tokens), [OpenVLA](https://arxiv.org/abs/2406.09246) and [OpenVLA-OFT](https://arxiv.org/abs/2502.19645), [Octo](https://arxiv.org/abs/2405.12213), [SmolVLA](https://arxiv.org/abs/2506.01844).
 
-Module 8 of 9 in the learning path (previous: BEV Perception, next: Robot Foundation Models).
+Module 7 of 7 in the learning path (previous: Mixture-of-Experts LLMs; next: the hands-on [build-an-agent tutorial](../build-agent/)).
 
 ## Contents
 
@@ -12,7 +12,7 @@ Module 8 of 9 in the learning path (previous: BEV Perception, next: Robot Founda
 |------|-------------|
 | [vla_guide.html](./vla_guide.html) | Interactive guide: architecture, attention mask, 1-D flow-matching step-through, roofline calculator, self-check, exercises |
 | [vla.py](./vla.py) | π0-style reference implementation (shared-attention layers, prefix KV cache, flow matching) + the `pi0_cost` roofline model |
-| [../labs/lab10.html](../labs/lab10.html) | Build-it-yourself lab: flow-matching loss, training, Euler sampling, action chunks (check with `python labs/check.py 10`) |
+| [../labs/lab09.html](../labs/lab09.html) | Build-it-yourself lab: flow-matching loss, training, Euler sampling, action chunks (check with `python labs/check.py 9`) |
 
 ## Quick Start
 
@@ -93,7 +93,7 @@ Peak dense FP16: Orin Nano Super 17 TFLOPS from NVIDIA's spec table; the others 
 - **Knowledge insulation** (May 2025), **real-time chunking** (Jun 2025).
 - **π0.6 / π\*0.6** ([Nov 2025](https://www.pi.website/blog/pistar06)): 5B-parameter VLM + action expert; Recap = RL from demonstrations, corrections and autonomous experience via advantage conditioning.
 - **π0.7** ([Apr 2026](https://www.pi.website/blog/pi07)): steerable prompts (language, metadata, control-modality labels, visual subgoals). [Pi API beta](https://www.pi.website/blog/api-beta) in Oct 2026.
-- Elsewhere: [OpenVLA-OFT](https://arxiv.org/abs/2502.19645) (LIBERO 76.5% → 97.1%, 26× action throughput), [Gemini Robotics](https://arxiv.org/abs/2503.20020) / [1.5](https://arxiv.org/abs/2510.03342) and the [Gemini Robotics 2 family](https://deepmind.google/models/gemini-robotics/), NVIDIA GR00T N1.x (next module).
+- Elsewhere: [OpenVLA-OFT](https://arxiv.org/abs/2502.19645) (LIBERO 76.5% → 97.1%, 26× action throughput), [Gemini Robotics](https://arxiv.org/abs/2503.20020) / [1.5](https://arxiv.org/abs/2510.03342) and the [Gemini Robotics 2 family](https://deepmind.google/models/gemini-robotics/), NVIDIA GR00T N1.x (one model across many robot bodies).
 
 ## Toy model sizes (`python vla.py`)
 

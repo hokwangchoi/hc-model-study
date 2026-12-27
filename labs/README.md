@@ -5,7 +5,7 @@ Each lab is one Python file with function signatures, docstrings that spell out
 the maths with tensor shapes, graded hints, and `raise NotImplementedError  # TODO`
 where your code goes. A checker compares your code with independent references:
 PyTorch's own implementations (`F.scaled_dot_product_attention`,
-`nn.MultiheadAttention` with copied weights, `F.conv2d`, `F.grid_sample`), closed-form
+`nn.MultiheadAttention` with copied weights, `F.conv2d`), closed-form
 maths, the worked examples from the guides, and brute-force Python loops.
 
 You need only PyTorch (2.1 or newer) and a CPU. No downloads, no GPU.
@@ -19,7 +19,7 @@ You need only PyTorch (2.1 or newer) and a CPU. No downloads, no GPU.
    ```
 
    It prints a URL, `http://127.0.0.1:8765/labs/index.html#token=...`, and opens the
-   [lab hub](index.html). Each lab page ([lab01.html](lab01.html) ... [lab10.html](lab10.html))
+   [lab hub](index.html). Each lab page ([lab01.html](lab01.html) ... [lab09.html](lab09.html))
    shows the maths, one code cell per function with hints that open one at a time, and
    Run / Save / Run checks buttons. Your code runs in a Python process on your computer, one per
    lab, so variables persist between cells as in a notebook. Save writes the cells to
@@ -61,7 +61,7 @@ Every lab is split into steps, usually one per function, and each step prints on
 | `FAIL` | your code runs but gives a wrong answer, or crashes; the message shows expected vs got (worst entry, shapes) and often a hint about the likely mistake |
 
 Everything is seeded, so the same code always gives the same result. Each check runs in
-well under a second, except the two training steps (labs 06 and 10), which train a tiny
+well under a second, except the two training steps (labs 06 and 09), which train a tiny
 MLP for about 5-20 s on a CPU.
 
 ## Recommended order
@@ -70,7 +70,7 @@ The labs follow the main track of the repository. Do 01-03 in order, right after
 [Transformer guide](../transformer/transformer_guide.html) and before the tutorial
 [Build an LLM](../build-llm/build_llm_guide.html). After that, do each later lab right
 after its module guide; each one only assumes 01-03 (lab 05 also uses the ideas of 04,
-lab 10 those of 06).
+lab 09 those of 06).
 
 | Lab | File | What you build | Read with | Time |
 |-----|------|----------------|-----------|------|
@@ -82,12 +82,7 @@ lab 10 those of 06).
 | [06](lab06.html) | [`lab06_diffusion.py`](lab06_diffusion.py) | Noise schedule, closed-form forward noising q(x_t \| x_0), the epsilon-prediction loss, a training loop, a DDIM sampler; trains on 8 Gaussians on a ring | [Diffusion guide](../diffusion/diffusion_guide.html): 1 forward process, 3.1 DDIM, 5 code walkthrough | 60-90 min |
 | [07](lab07.html) | [`lab07_mamba_scan.py`](lab07_mamba_scan.py) | Discretization (simple and ZOH), the sequential selective scan, a log-depth parallel scan, the one-token recurrent step; all three must agree | [Mamba guide](../mamba/mamba_guide.html): 1 selective SSM, 2 two modes of computation | 60-90 min |
 | [08](lab08.html) | [`lab08_moe_router.py`](lab08_moe_router.py) | Softmax and sigmoid top-k routers, the load-balancing loss, per-expert loop vs sort/scatter dispatch, capacity factor with token dropping | [MoE guide](../moe/moe_guide.html): [2 the router](../moe/moe_guide.html#router), [5 inference](../moe/moe_guide.html#inference) (5.4 capacity, 5.5 grouped GEMM) | 60-90 min |
-| [09](lab09.html) | [`lab09_bev_projection.py`](lab09_bev_projection.py) | Camera intrinsics and extrinsics, projecting 3-D points to pixels, BEV pillar points, reference points with a visibility mask, bilinear sampling with `grid_sample`, averaging over views | [BEV guide](../bev/bev_guide.html): 3 camera projection (with the worked example), 4 spatial cross-attention | 60-90 min |
-| [10](lab10.html) | [`lab10_flow_matching.py`](lab10_flow_matching.py) | The linear interpolation path, the velocity target, training a velocity MLP on two-mode action chunks, an Euler sampler, chunking and receding-horizon execution | [VLA guide](../vla/vla_guide.html): 2 flow matching from scratch; [Diffusion guide](../diffusion/diffusion_guide.html) 3.2 flow matching | 45-60 min |
-
-Robot foundation models ([robot-fm](../robot-fm/)) have no separate lab: GR00T N1's
-"System 1" is a flow-matching action head like the one in lab 10, conditioned on a VLM
-like the one in lab 05.
+| [09](lab09.html) | [`lab09_flow_matching.py`](lab09_flow_matching.py) | The linear interpolation path, the velocity target, training a velocity MLP on two-mode action chunks, an Euler sampler, chunking and receding-horizon execution | [VLA guide](../vla/vla_guide.html): 2 flow matching from scratch; [Diffusion guide](../diffusion/diffusion_guide.html) 3.2 flow matching | 45-60 min |
 
 ## How to work through a lab
 
@@ -120,7 +115,7 @@ Go down this list in order and stop as soon as you can continue:
    **Show solution** under the cell). Look only at the function you are stuck on, close it, and
    write it again yourself.
 6. The full models in the module folders (`../transformer/transformer.py`,
-   `../mamba/mamba.py`, `../bev/bev.py`, ...) show the same pieces in context.
+   `../mamba/mamba.py`, `../vla/vla.py`, ...) show the same pieces in context.
 
 Do not edit `check.py` to make a step pass; the checks are the specification.
 
@@ -130,11 +125,11 @@ Do not edit `check.py` to make a step pass; the checks are the specification.
 labs/
   README.md                  this page
   check.py                   the checker (all check functions live here)
-  lab01_attention.py ...     the ten learner skeletons
-  lab10_flow_matching.py
+  lab01_attention.py ...     the nine learner skeletons
+  lab09_flow_matching.py
   solutions/                 complete reference solutions with the same API
   serve.py                   the local lab runner (python labs/serve.py --open)
-  index.html                 the lab hub; lab01.html ... lab10.html: one page per lab
+  index.html                 the lab hub; lab01.html ... lab09.html: one page per lab
   notebooks/                 one Jupyter / Colab notebook per lab
   assets/                    the pages' stylesheet and script
   tools/build_pages.py       regenerates the pages and notebooks from the lab files

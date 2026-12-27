@@ -9,7 +9,7 @@ Based on the LLaVA / Qwen-VL family — the dominant "ViT + projector + LLM" pat
 
 | File | Description |
 |------|-------------|
-| [vlm_guide.html](./vlm_guide.html) | Interactive visual guide, Module 3 of 9 (open in browser): diagrams, an attention-mask widget, a calculator that matches `vlm.py`, a self-check quiz and exercises |
+| [vlm_guide.html](./vlm_guide.html) | Interactive visual guide, Module 3 of 7 (open in browser): diagrams, an attention-mask widget, a calculator that matches `vlm.py`, a self-check quiz and exercises |
 | [vlm.py](./vlm.py) | Reference implementation with annotations, a FLOP counter that matches `FlopCounterMode`, and a causal-mask demo |
 
 ## Quick Start
