@@ -178,6 +178,17 @@
         .prereq-box p { margin-bottom: 8px; }
         .prereq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 32px; }
         .howto-box { border-left-color: var(--accent-purple); }
+        /* "In plain words" boxes next to the cost maths */
+        .explain { margin: 12px 0 18px; border: 1px solid var(--border); border-left: 3px solid var(--accent-teal); border-radius: 0 8px 8px 0; background: var(--bg-secondary); padding: 0 18px; }
+        .explain summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
+        .explain summary:hover { color: var(--accent-purple-dim); }
+        .explain[open] { padding-bottom: 8px; }
+        .explain[open] summary { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+        .explain p, .explain li { font-size: 0.92rem; color: var(--text-secondary); }
+        .explain p { margin: 0 0 10px; }
+        .explain ol, .explain ul { margin: 4px 0 10px 22px; }
+        .explain li { margin-bottom: 4px; }
+        .explain .calc { font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.6; color: var(--text-primary); background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin: 6px 0 12px; white-space: pre; overflow-x: auto; }
         .visual-box { border-left-color: var(--accent-orange); }
         .visual-box li { margin-bottom: 6px; }
         .start-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; background: #E6F1FB; border: 1px solid #85B7EB; border-radius: 10px; padding: 14px 20px; margin: 0 0 22px; }
@@ -513,6 +524,14 @@
                     <p><strong>Device:</strong> Jetson AGX Orin 64GB: 204.8 GB/s of LPDDR5 DRAM shared by CPU and GPU, ≈ 42.5 dense FP16 TFLOPS (10¹² FLOPs per second) on the Tensor Cores of 16 SMs (streaming multiprocessors). Ridge = peak ÷ bandwidth ≈ 208 FLOP/byte: an op needs more FLOPs per byte than that to be compute-bound (§4, <a href="../efficient-inference/efficiency_guide.html#memory">device table</a>).</p>
                     <p><strong>Conventions:</strong> [m × k]·[k × n] costs 2·m·k·n FLOPs. Times are lower bounds at 100% of peak: t = max(FLOPs ÷ peak, bytes ÷ bandwidth). Bandwidth maths in GB (10⁹ B); tensor sizes in MiB/GiB (2²⁰, 2³⁰ B). Printed by <span class="inline-code">inference_math.py</span>.</p>
                 </div>
+                <details class="explain">
+                    <summary>In plain words: how this guide counts FLOPs, bytes and time</summary>
+                    <p><strong>A FLOP</strong> is one multiply or one add. One output of a matmul is a dot product of K pairs: K multiplies and K adds, 2·K FLOPs. A [M × K]·[K × P] matmul has M·P outputs, so it costs 2·M·K·P. Tiny example: [2 × 3]·[3 × 4] has 8 outputs of 6 FLOPs each, 48 FLOPs.</p>
+                    <p><strong>Bytes</strong> are every number read from or written to DRAM, times b bytes per number. The same tiny matmul reads 6 + 12 numbers and writes 8: 26 × 2 B = 52 bytes. A weight matrix is read once per pass, however many rows use it. How many rows share one read is what this whole guide keeps coming back to.</p>
+                    <p><strong>Two clocks run at once.</strong> Maths time = FLOPs ÷ 42.5 TFLOPS. Memory time = bytes ÷ 204.8 GB/s. The hardware overlaps the two, so an op takes the longer one: t = max(maths, memory).</p>
+                    <p><strong>The ridge, 208 FLOP/byte,</strong> is 42.5 × 10¹² ÷ 204.8 × 10⁹: in the time Orin moves one byte, it can do 208 FLOPs. Arithmetic intensity (AI) = FLOPs ÷ bytes says how many an op actually does per byte. Below 208, the Tensor Cores wait for memory (<em>memory-bound</em>: only fewer bytes help). Above 208, memory waits for the Tensor Cores (<em>compute-bound</em>: only fewer FLOPs or faster maths help). Think of a cook who can chop 208 vegetables in the time a runner brings one from the store: with fewer than 208 chops per vegetable, the cook stands idle.</p>
+                    <p><strong>Units:</strong> M = 10⁶, G = 10⁹, T = 10¹². MiB = 2²⁰ bytes ≈ 1.05 MB and GiB = 2³⁰ bytes ≈ 1.07 GB, so the reference KV cache is 2 GiB = 2.15 GB. Tensor sizes are given in MiB/GiB because they come out round; bandwidth maths uses GB.</p>
+                </details>
 
                 <h3 id="equations">The forward pass, numbered</h3>
                 <p>Decoder-only, pre-norm, as in <span class="inline-code">transformer.py</span> and the primer. Prefill runs it on N rows; decode (§3) on 1 row per sequence.</p>
@@ -901,6 +920,18 @@
                     </ul>
                     <p><strong>The pictures:</strong> A sits on the left, B on top, C where they meet, so C[i, j] lines up with row i of A and column j of B. Hover or tap a cell of C. Each picture switches between prefill and decode shapes. Toy numbers for the same products: <a href="transformer_step_by_step.html#step-6">primer steps 6–15</a>.</p>
                 </div>
+                <details class="explain">
+                    <summary>Worked through: the QKV matmul of the reference model, prefill vs decode</summary>
+                    <p><strong>Prefill, N = 4,096.</strong> X̂ [4,096 × 4,096] · W_QKV [4,096 × 12,288]: M = 4,096 rows, K = d = 4,096, P = 3d = 12,288.</p>
+<div class="calc">FLOPs  = 2 · 4,096 · 4,096 · 12,288           = 412.3 G   (= 6·N·d²)
+bytes  = 2 B · (read X̂ 16.8 M + read W 50.3 M + write 50.3 M numbers)
+       = 32 MiB + 96 MiB + 96 MiB             = 224 MiB = 234.9 MB
+AI     = 412.3 G ÷ 234.9 M                    = 1,755 FLOP/byte  (≫ 208)
+maths  = 412.3 G ÷ 42.5 TFLOPS                = 9.70 ms
+memory = 234.9 MB ÷ 204.8 GB/s                = 1.15 ms  →  9.70 ms, compute-bound</div>
+                    <p><strong>Decode, one new token.</strong> The same weight with M = 1: FLOPs = 2 · 1 · 4,096 · 12,288 = 100.7 M, but the 96 MiB of weights still have to be read. Each 2-byte weight is fetched to do one multiply-add (2 FLOPs): AI ≈ 1, and the op takes 0.49 ms of memory time for 0.002 ms of maths.</p>
+                    <p><strong>Why the smallest size sets AI:</strong> the weight read is paid once and shared by all M rows. With 4,096 rows, each weight byte feeds thousands of FLOPs; with 1 row it feeds one.</p>
+                </details>
                 <div class="arch-container">
                     <div class="arch-block" id="blk-qkv">
                         <div class="arch-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleBlock(this.parentElement)" onkeydown="archKey(event, this)">
@@ -1641,6 +1672,25 @@ next_id = torch.multinomial((logits / T).softmax(-1), 1) if T > 0 else logits.ar
                     <p><strong>Read it aloud:</strong> the weight GEMMs cost 2 FLOPs per weight per row, 2·12d²·N, linear in N; the two attention GEMMs cost 4·N²·d, quadratic. The model: L·(24Nd² + 4N²d) + 2·d·V for the last-row LM head. Elementwise ops (norms, softmax, adds) are under 1%.</p>
                     <p><strong>Shares:</strong> the N² part is 4N²d / (24Nd² + 4N²d) = N / (6d + N) of a layer, the FFN 16d / (24d + 4N). The N² part overtakes the rest at N = 6d. <strong>Reference</strong> (N = d = 4,096): attention's N² part 14%, FFN 57%, <strong>61.57 TFLOP</strong> for the whole prompt.</p>
                 </div>
+                <details class="explain">
+                    <summary>Worked through: where 24·N·d² + 4·N²·d comes from</summary>
+                    <p>Apply 2·M·K·P to each matmul of a layer, with M = N rows (B = 1):</p>
+<div class="calc">QKV    [N × d]·[d × 3d]            2·N·d·3d             = 6·N·d²
+Q·Kᵀ   [N × d_k]·[d_k × N], h heads  2·N·d_k·N · h        = 2·N²·d   (h·d_k = d)
+A·V    [N × N]·[N × d_k],  h heads   2·N·N·d_k · h        = 2·N²·d
+W_O    [N × d]·[d × d]             2·N·d·d              = 2·N·d²
+FFN    [N × d]·[d × 4d], then back   2 · (2·N·d·4d)       = 16·N·d²
+                                   ─────────────────────────────────
+                                   24·N·d²  +  4·N²·d</div>
+                    <p>The 24·N·d² part is the weights: a layer has 12·d² of them, and each does 2 FLOPs for each of the N rows. The 4·N²·d part is attention, where every token is compared with every earlier one.</p>
+                    <p><strong>Reference numbers,</strong> N = d = 4,096, so N·d² = N²·d = 4,096³ = 68.7 G:</p>
+<div class="calc">weights    24 × 68.7 G              = 1,649 G
+attention   4 × 68.7 G              =   275 G   (14% of the layer)
+one layer                           = 1,924 G = 1.92 T
+32 layers                           = 61.57 T
+LM head, last row  2 · 4,096 · 50,257 = 0.41 G   (negligible)</div>
+                    <p><strong>What grows how:</strong> doubling N doubles the weight part but quadruples the attention part. The two are equal when 4·N²·d = 24·N·d², i.e. N = 6d = 24,576 tokens for this model; beyond that, attention dominates.</p>
+                </details>
                 <div class="calculator">
                     <div class="calc-grid">
                         <div class="calc-input"><label for="calc-b">Batch <code>B</code></label><input type="number" id="calc-b" value="1" min="1" max="128" step="1"></div>
@@ -1714,6 +1764,16 @@ next_id = torch.multinomial((logits / T).softmax(-1), 1) if T > 0 else logits.ar
                 </table>
                 </div>
                 <p class="table-cap">Each op takes max(FLOPs ÷ 42.5 TFLOPS, bytes ÷ 204.8 GB/s); the layer is the sum. × 32 layers plus the embedding and last-row LM head: TTFT ≈ 2.38 s unfused, 1.56 s with FlashAttention, against the pure-FLOPs bound of 1.45 s. The remaining gap is the memory-bound elementwise ops, which fusion (§6) removes.</p>
+                <details class="explain">
+                    <summary>In plain words: how to read the two tables above</summary>
+                    <p><strong>First table.</strong> “FLOPs ÷ peak” is the time if maths were the only limit. “Weights ÷ BW” is the time just to read the weights once: 13.31 GB ÷ 204.8 GB/s = 65 ms, whatever N is. At N = 128 the maths takes 39 ms, less than the 65 ms read, so the prompt is memory-bound. From N = 512 on, the maths takes longer: compute-bound. “GEMM AI” is a d × d weight matmul with M = N rows, M / (1 + 2M/d): 120 at N = 128, rising toward d/2 = 2,048 because each weight read is shared by more rows.</p>
+                    <p><strong>Second table.</strong> Each row is one GPU kernel that reads its inputs from DRAM and writes its output back, and takes max(maths, memory).</p>
+                    <ul>
+                        <li><strong>Q·Kᵀ</strong> does 137.4 G FLOPs (3.23 ms of maths) but writes the score matrix, 32 heads × 4,096 × 4,096 numbers = 1 GiB in FP16. With Q and K that is 1.06 GiB, 5.57 ms: memory wins.</li>
+                        <li><strong>Scale + mask</strong> and <strong>softmax</strong> do about one FLOP per score but read and write the whole 1 GiB matrix: 2 GiB, 10.49 ms each, for almost no maths.</li>
+                        <li><strong>FlashAttention</strong> keeps the scores in on-chip SRAM, so only Q, K, V and the output touch DRAM (128 MiB). The four attention rows' ≈ 32 ms of memory time become 6.54 ms of maths, which is most of why the layer drops from 74.2 to 48.6 ms.</li>
+                    </ul>
+                </details>
             </div>
         </section>
 
@@ -1754,6 +1814,17 @@ next_id = torch.multinomial((logits / T).softmax(-1), 1) if T > 0 else logits.ar
                     <p><strong>Intensity:</strong> a weight GEMM with M = B rows has AI = 2B / (b + 4B/d) ≈ B. Attention over the cache has AI = 4·t·h·d_k / (2·t·n_kv·d_k·b) = h / n_kv for FP16: 1 for MHA, whatever B is, because every sequence reads its own cache.</p>
                     <p><strong>Time:</strong> TPOT ≈ bytes ÷ bandwidth, since AI ≪ ridge.</p>
                 </div>
+                <details class="explain">
+                    <summary>Worked through: one decode step of the reference model (B = 1, t = 4,096)</summary>
+                    <ol>
+                        <li><strong>Weights.</strong> 6.65 B matmul parameters: 12·L·d² = 6.44 B in the layers, plus V·d = 0.21 B in the LM head. At 2 bytes each that is 13.30 GB, plus the 16 MiB position table: 13.31 GB. Every step reads all of it, to make one token.</li>
+                        <li><strong>KV cache.</strong> Each cached token has one K row and one V row of d = 4,096 numbers per layer: 2 × 4,096 × 2 B = 16 KiB; × 32 layers = 512 KiB per token; × 4,096 tokens = 2 GiB = 2.15 GB. It is read in full every step too.</li>
+                        <li><strong>FLOPs.</strong> Each weight does one multiply-add for the one token, 2 × 6.65 B = 13.30 G. The new q is compared with 4,096 cached K rows and mixes 4,096 V rows: 4·L·t·d = 2.15 G. Total 15.44 G.</li>
+                        <li><strong>AI</strong> = 15.44 G FLOPs ÷ 15.46 GB ≈ 1 FLOP per byte, against a ridge of 208.</li>
+                        <li><strong>Two clocks.</strong> Maths: 15.44 G ÷ 42.5 TFLOPS = 0.36 ms. Memory: 15.46 GB ÷ 204.8 GB/s = 75.5 ms. The Tensor Cores are busy for under 0.5% of the step, so TPOT ≥ 75.5 ms, ≤ 13.2 tokens/s.</li>
+                    </ol>
+                    <p><strong>Takeaway:</strong> in decode, speed is set by bytes per step, not FLOPs. That is why every variant in the table below shrinks bytes: INT8 and INT4 weights halve and quarter the 13.31 GB; GQA-8 keeps 8 of the 32 K/V heads, so the cache drops 4×, from 2.15 to 0.54 GB.</p>
+                </details>
                 <div class="table-scroll">
                 <table class="op-table">
                     <tr><th>Op (B = 1, t = 4,096; per layer unless noted)</th><th class="n">FLOPs</th><th class="n">Weight bytes</th><th class="n">KV bytes</th></tr>
@@ -1796,6 +1867,16 @@ next_id = torch.multinomial((logits / T).softmax(-1), 1) if T > 0 else logits.ar
                 </table>
                 </div>
                 <p class="table-cap">FP16, every sequence at t = 4,096, AGX Orin (64 GB nominal, shared with the OS). Max batch that fits: 23 (MHA), 97 (GQA-8).</p>
+                <details class="explain">
+                    <summary>Worked through: batching 8 sequences (MHA)</summary>
+<div class="calc">weights, read once for all 8   13.31 GB
+8 caches, one per sequence     8 × 2.15 GB  = 17.18 GB
+bytes per step                               30.49 GB  →  148.9 ms
+FLOPs per step                 8 × 15.44 G  = 123.6 G
+AI                             123.6 G ÷ 30.49 GB = 4.1</div>
+                    <p>Each step now makes 8 tokens: 8 ÷ 0.149 s = 54 tokens/s in total, 4× the 13 of B = 1. Each user, though, waits 149 ms per token instead of 75.5 ms.</p>
+                    <p><strong>Why AI stops growing:</strong> the weights are shared, the caches are not. Each extra sequence brings 15.44 G FLOPs but also its own 2.15 GB of cache, 7.2 FLOPs per byte. As B grows, AI creeps up toward 7.2 and never reaches 208. GQA-8 cuts each cache to 0.54 GB, so its limit is 25.8.</p>
+                </details>
                 <p><strong>What to notice:</strong> batching shares the weight bytes, not the cache bytes, so it raises throughput and also TPOT. As B grows, AI → (FLOPs per token) ÷ (cache bytes per sequence) = (2·params + 4·L·t·d) / (2·L·n_kv·d_k·b·t): 7.2 for MHA, 25.8 for GQA-8, both far below 208. The weight GEMMs alone would reach the ridge at B ≈ 231. Continuous batching (a new request joins the batch as soon as another finishes) keeps B high in a server; on a single-user Jetson, B is usually 1.</p>
 
                 <h3 id="gqa">3.5 GQA and MQA: fewer K/V heads</h3>
@@ -1943,6 +2024,16 @@ next_id = torch.multinomial((logits / T).softmax(-1), 1) if T > 0 else logits.ar
                 </table>
                 </div>
                 <p><strong>The N² fact, once:</strong> unfused, S and A each take b·B·h·N² bytes per layer, <strong>1 GiB each</strong> at the reference N = 4,096. Inference frees them before the next layer, so the prefill peak is one layer's live set, X + Q|K|V + S + A (2.12 GiB). With FlashAttention the peak moves into the FFN: X, the LN₂ output and the hidden tensor before and after GELU, b·B·N·(2d + 2·d_ff) (320 MiB). Training keeps every layer's activations (§7).</p>
+                <details class="explain">
+                    <summary>Worked through: the prefill memory numbers</summary>
+<div class="calc">one score matrix S     h · N² · b = 32 · 4,096² · 2 B            = 1 GiB
+A = softmax(S)         same shape                               = 1 GiB
+X                      N · d · b = 4,096 · 4,096 · 2 B          = 32 MiB
+Q | K | V              3 · N · d · b                            = 96 MiB
+unfused peak           32 MiB + 96 MiB + 1 GiB + 1 GiB          = 2.12 GiB
+FlashAttention peak    N · (2d + 2·d_ff) · b = 4,096 · 40,960 · 2 B = 320 MiB</div>
+                    <p>The scores dominate because they hold one number for every pair of tokens in every head: 32 × 16.8 M pairs. Without them, the largest tensors are the FFN's [N × d_ff] hidden activations, before and after GELU.</p>
+                </details>
 
                 <div class="math-card" id="mc-kv">
                     <div class="mc-title">Maths card: KV-cache size</div>
@@ -2093,6 +2184,19 @@ engine = trt.Runtime(logger).deserialize_cuda_engine(serialized)
                     <li><strong>Compute:</strong> backward costs about 2× forward (gradients for activations and for weights), so a step costs ≈ 3 × 2·params per token = <strong>6·params·tokens</strong>. Reference config: 39.9 GFLOP per token, against 13.3 to generate one. GPT-2 small: 0.75 GFLOP per token; 10⁹ tokens is 7.46 × 10¹⁷ FLOP, 4.9 hours at AGX Orin's peak.</li>
                     <li><strong>Memory:</strong> mixed-precision Adam keeps 16 bytes per parameter (weights, grads, FP32 master, two moments): 106.5 GB for the reference config, more than an AGX Orin has. Activations of every layer stay for backward: per layer ≈ B·N·d·(34 + 5·h·N/d) bytes (Korthikanti et al. 2022). The 5·h·N/d term is the stored scores, which FlashAttention recomputes instead; activation checkpointing keeps only each layer's input, 2·B·N·d bytes. Reference, all 32 layers: 104 GB, 18 GB without scores, 1 GB with checkpointing.</li>
                 </ul>
+                <details class="explain">
+                    <summary>Worked through: why training costs 6·params per token, and 16 bytes per parameter</summary>
+                    <p><strong>Where the 6 comes from.</strong> Forward: each weight does one multiply-add per token, 2 FLOPs, so 2·params. Backward: each matmul Y = X·W needs two matmuls of the same size, one for each gradient:</p>
+<div class="calc">forward                Y  = X · W        2 FLOPs per weight per token
+backward, activations  dX = dY · Wᵀ      2   (sent to the layer below)
+backward, weights      dW = Xᵀ · dY      2   (used to update W)
+                                         ─
+                                         6 = 3 passes × 2 FLOPs</div>
+                    <p>So the 3 counts forward-sized passes (1 forward + 2 backward), and the 2 is the multiply-add each weight does in each pass.</p>
+                    <p><strong>Reference numbers.</strong> 6 × 6.65 B = 39.9 GFLOP per training token, 3× the 13.3 GFLOP of generating a token (forward only). GPT-2 small: 6 × 124 M = 0.75 GFLOP per token. 10⁹ tokens = 7.46 × 10¹⁷ FLOP; ÷ 42.5 × 10¹² FLOP/s = 17,600 s ≈ 4.9 h at 100% of peak. Real runs reach a fraction of peak, so expect several times that.</p>
+                    <p><strong>The 16 bytes per parameter:</strong> FP16 weights (2) + FP16 gradients (2) + an FP32 master copy that the optimizer updates (4) + Adam's two running averages per weight, momentum and variance (4 + 4). 16 × 6.66 B parameters = 106.5 GB, before any activations (6.66 B here, not 6.65 B: the position table does no FLOPs but still needs its optimizer state).</p>
+                    <p><strong>Activations:</strong> backward needs the forward inputs (dW = Xᵀ·dY needs X), so every layer's intermediates are kept. At B = 1, N = 4,096: B·N·d·(34 + 5·h·N/d) = 16.8 M × (34 + 160) bytes = 3.26 GB per layer, 104 GB for 32 layers. The 160 is the stored scores; without them it is 18 GB. Checkpointing keeps only each layer's input (2·N·d bytes = 32 MiB) and recomputes the rest during backward: 1 GB.</p>
+                </details>
 <pre class="snip">logits = model(ids[:, :-1])                                        # [B, N, V]: the head on every row
 loss = F.cross_entropy(logits.reshape(-1, V), ids[:, 1:].reshape(-1))
 loss.backward(); opt.step(); opt.zero_grad()</pre>
