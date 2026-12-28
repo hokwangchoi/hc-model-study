@@ -378,7 +378,7 @@ x = randn(<span class="num">50</span>, action_dim)               <span class="cm
 
         <p>Three things worth staring at:</p>
         <ul>
-            <li><strong>The action expert reads the VLM at every depth.</strong> In layer ℓ the action tokens attend to the keys and values the VLM computed in <em>the same</em> layer ℓ. Contrast this with cross-attending to one fixed VLM output: the π0 paper's smaller π0-small baseline uses the VLM's final output, and GR00T N1 (next module) uses a middle layer (LLM layer 12).</li>
+            <li><strong>The action expert reads the VLM at every depth.</strong> In layer ℓ the action tokens attend to the keys and values the VLM computed in <em>the same</em> layer ℓ. Contrast this with cross-attending to one fixed VLM output: the π0 paper's smaller π0-small baseline uses the VLM's final output, and GR00T N1 uses a middle layer (LLM layer 12).</li>
             <li><strong>Two widths, one attention.</strong> The VLM is 2048 wide and the expert 1024 wide, but both project to the same 8 query heads × 256 dims and 1 KV head, so their tokens can sit in one softmax. Separate weights let the new robot-only inputs (state, noisy actions) use a smaller network, without disturbing the pretrained VLM weights.</li>
             <li><strong>The prefix is ~16× more tokens</strong> (816 vs 51) and ~6× more weights per layer than the suffix, yet it runs once per chunk while the suffix runs 10 times. The roofline section shows why the 10 cheap steps still cost real time on Jetson.</li>
         </ul>
@@ -699,7 +699,7 @@ for i in range(K):
             <div class="expandable-content" onclick="event.stopPropagation()">
                 <ul>
                     <li><strong>π0 trains the whole model.</strong> The VLM starts from PaliGemma and the action expert from scratch. The paper describes no frozen components, and openpi's default fine-tuning configs update all weights (its "low_mem" variants switch to LoRA with a freeze filter).</li>
-                    <li><strong>Freezing the VLM</strong> (train only the expert and small adapters) is the cheap option: no VLM gradients or optimizer state, and the web-pretrained features cannot drift. GR00T N1.5 does this (next module).</li>
+                    <li><strong>Freezing the VLM</strong> (train only the expert and small adapters) is the cheap option: no VLM gradients or optimizer state, and the web-pretrained features cannot drift. GR00T N1.5 does this.</li>
                     <li><strong>Knowledge insulation</strong> (<a href="https://arxiv.org/abs/2505.23705" target="_blank">Driess et al., 2025</a>): the authors found that naively adding a continuous action expert harms training speed and knowledge transfer. Their fix is to train the VLM backbone on discrete <a href="https://arxiv.org/abs/2501.09747" target="_blank">FAST</a> action tokens and stop the expert's gradient from flowing into the VLM. The expert still produces continuous actions with flow matching at inference.</li>
                 </ul>
             </div>
@@ -793,13 +793,12 @@ for i in range(K):
                 <li><strong>Knowledge insulation</strong> (May 2025) and <strong>real-time chunking</strong> (Jun 2025): see 6.2 and 6.5.</li>
                 <li><strong>π0.6 / π*0.6</strong> (<a href="https://www.pi.website/blog/pistar06" target="_blank">Nov 2025</a>): π0.6 is built on a 5B-parameter VLM plus an action expert. π*0.6 adds "Recap" — RL from demonstrations, expert corrections and the robot's own experience, through a learned value function and advantage-conditioned policies. PI reports more than doubled throughput on some of the hardest tasks.</li>
                 <li><strong>π0.7</strong> (<a href="https://www.pi.website/blog/pi07" target="_blank">Apr 2026</a>): a "steerable" generalist whose prompt can carry language, metadata (desired quality and speed), control-modality labels and visual subgoal images. PI reports early signs of compositional generalization. In Oct 2026 PI opened a <a href="https://www.pi.website/blog/api-beta" target="_blank">Pi API beta</a> for fine-tuning and hosted inference.</li>
-                <li><strong>Elsewhere:</strong> <a href="https://arxiv.org/abs/2502.19645" target="_blank">OpenVLA-OFT</a> (2025) showed that parallel decoding, action chunking, continuous actions and an L1 loss raise OpenVLA's LIBERO success from 76.5% to 97.1% and its action throughput 26×. Google DeepMind's <a href="https://arxiv.org/abs/2503.20020" target="_blank">Gemini Robotics</a> (2025) and <a href="https://arxiv.org/abs/2510.03342" target="_blank">Gemini Robotics 1.5</a> pair a VLA with an embodied-reasoning model; its <a href="https://deepmind.google/models/gemini-robotics/" target="_blank">model page</a> now lists a Gemini Robotics 2 family (VLA, ER 2, and On-Device 2). NVIDIA's GR00T N1.x line is the next module.</li>
+                <li><strong>Elsewhere:</strong> <a href="https://arxiv.org/abs/2502.19645" target="_blank">OpenVLA-OFT</a> (2025) showed that parallel decoding, action chunking, continuous actions and an L1 loss raise OpenVLA's LIBERO success from 76.5% to 97.1% and its action throughput 26×. Google DeepMind's <a href="https://arxiv.org/abs/2503.20020" target="_blank">Gemini Robotics</a> (2025) and <a href="https://arxiv.org/abs/2510.03342" target="_blank">Gemini Robotics 1.5</a> pair a VLA with an embodied-reasoning model; its <a href="https://deepmind.google/models/gemini-robotics/" target="_blank">model page</a> now lists a Gemini Robotics 2 family (VLA, ER 2, and On-Device 2). NVIDIA's GR00T N1.x line is another.</li>
             </ul>
         </div>
 
         <h2>9. Connections</h2>
         <ul>
-            <li><strong>Multi-embodiment models</strong>: NVIDIA GR00T N1 keeps the VLM + flow-matching action head recipe, but its DiT cross-attends to a middle VLM layer, and thin per-embodiment encoders/decoders let one model drive many robots.</li>
             <li><strong>Driving</strong>: driving VLAs (Alpamayo) apply the same VLM + diffusion-decoder pattern to trajectories.</li>
             <li><strong>RL fine-tuning</strong>: flow-matching policies have no cheap exact log-likelihood, so standard policy-gradient recipes do not drop in directly. π*0.6's Recap sidesteps this by conditioning the policy on an advantage estimate instead.</li>
             <li><strong>World models</strong>: the flip side, p(next observation | action). π0.7's lightweight world model that generates visual subgoal images is one bridge between the two.</li>

@@ -658,7 +658,6 @@
                                 <dt>VLM</dt><dd>vision–language model</dd>
                                 <dt>VLA</dt><dd>vision–language–action model (robot control)</dd>
                                 <dt>ViT</dt><dd>vision transformer</dd>
-                                <dt>BEV</dt><dd>bird's-eye view: camera features mapped to a top-down grid</dd>
                                 <dt>GPT</dt><dd>generative pre-trained transformer: OpenAI's decoder-only family</dd>
                                 <dt>BERT</dt><dd>Bidirectional Encoder Representations from Transformers: encoder-only</dd>
                                 <dt>T5</dt><dd>Text-to-Text Transfer Transformer: encoder–decoder</dd>
@@ -2114,7 +2113,7 @@ loss.backward(); opt.step(); opt.zero_grad()</pre>
                     <tr><td class="op-name">Positions</td><td>learned vectors added to x</td><td><strong>RoPE</strong>: rotate each pair of q and k dimensions by an angle proportional to the position, so q·k depends only on the offset</td><td>relative positions, longer contexts</td><td>VLM, Mamba hybrids</td></tr>
                     <tr><td class="op-name">FFN</td><td>GELU MLP</td><td><strong>SwiGLU</strong>: silu(xW_g) ⊙ (xW_u), then W_d; a learned gate</td><td>better quality at equal parameters</td><td>VLM, MoE</td></tr>
                     <tr><td class="op-name">K/V heads</td><td>n_kv = h</td><td><strong>GQA / MQA</strong>: n_kv &lt; h (Llama 3 8B: 32 query heads, 8 K/V heads)</td><td>4× smaller cache for 32 → 8, faster decode (§3.5)</td><td>VLM; any edge LLM</td></tr>
-                    <tr><td class="op-name">Source of K/V</td><td>same sequence (self-attention)</td><td>+ <strong>cross-attention</strong>: Q from one sequence, K/V from another</td><td>condition on image, camera or text features</td><td>diffusion, BEV, VLA, robot models</td></tr>
+                    <tr><td class="op-name">Source of K/V</td><td>same sequence (self-attention)</td><td>+ <strong>cross-attention</strong>: Q from one sequence, K/V from another</td><td>condition on image, camera or text features</td><td>diffusion, VLA</td></tr>
                 </table>
                 </div>
                 <div class="diagram-container">
@@ -2151,7 +2150,7 @@ loss.backward(); opt.step(); opt.zero_grad()</pre>
                             <tr><th>Family</th><th>Who sees whom</th><th>Examples</th><th>Where you'll meet it</th></tr>
                             <tr><td class="op-name">Decoder-only (this guide)</td><td>causal: token i sees tokens 0…i</td><td>GPT-2/3, Llama, Qwen</td><td>here; the language model inside VLMs and VLAs</td></tr>
                             <tr><td class="op-name">Encoder-only</td><td>bidirectional: every token sees every token</td><td>BERT, ViT</td><td>ViT (Module 2), VLM vision encoders</td></tr>
-                            <tr><td class="op-name">Encoder–decoder (the 2017 paper)</td><td>bidirectional encoder + causal decoder + cross-attention</td><td>original Transformer, T5, Whisper</td><td>cross-attention returns in diffusion, BEV, VLA, robot models</td></tr>
+                            <tr><td class="op-name">Encoder–decoder (the 2017 paper)</td><td>bidirectional encoder + causal decoder + cross-attention</td><td>original Transformer, T5, Whisper</td><td>cross-attention returns in diffusion and VLA</td></tr>
                         </table>
                         </div>
                     </div>

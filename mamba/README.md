@@ -193,7 +193,6 @@ Lower bounds on Orin Nano Super (17 TFLOPS FP16, 102 GB/s) for Mamba-B:
 
 - **Mixture-of-Experts LLMs (Module 6)**: Jamba, Granite 4.0, Nemotron 3 and Qwen3-Next combine linear-time mixers with MoE layers.
 - **VLA models (Module 7)**: closed-loop control over long horizons favours a fixed-size state; RoboMamba (2024) builds a VLA on a Mamba language model.
-- **World models / robot foundation models**: latent dynamics over long trajectories are naturally recurrent.
 
 ## References
 

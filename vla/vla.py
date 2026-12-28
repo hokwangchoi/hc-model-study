@@ -28,7 +28,7 @@ Architecture — ONE transformer with TWO sets of weights (pi0, arXiv 2410.24164
     (This is NOT "cross-attention to the VLM's final output". Each action-expert
     layer attends to the SAME layer's VLM keys/values. pi0's appendix contrasts its
     main model with a smaller baseline whose action expert cross-attends to the
-    encoder outputs; GR00T N1 — next module — uses that cross-attention style.)
+    encoder outputs; GR00T N1 uses that cross-attention style.)
 
 Flow matching convention used in this file (and in the guide):
     x_t = (1 - t) * eps + t * a,   t = 0 is pure noise, t = 1 is data

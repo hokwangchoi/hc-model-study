@@ -35,7 +35,7 @@ every layer:  one self-attention over [prefix ; suffix] with a 3-block causal ma
               [actions] see everything (bidirectionally)
 ```
 
-Because the prefix never attends to the suffix, its per-layer keys/values are identical for all 10 Euler steps. Compute them once (the KV cache) and run only the 51 suffix tokens per step. This is **not** "cross-attention to the VLM's final output": the expert reads the VLM's keys/values at every depth. (π0's paper contrasts this with its smaller π0-small baseline, which cross-attends to encoder outputs; GR00T N1, in the next module, uses the cross-attention style, reading one middle VLM layer (LLM layer 12) rather than the final output.)
+Because the prefix never attends to the suffix, its per-layer keys/values are identical for all 10 Euler steps. Compute them once (the KV cache) and run only the 51 suffix tokens per step. This is **not** "cross-attention to the VLM's final output": the expert reads the VLM's keys/values at every depth. (π0's paper contrasts this with its smaller π0-small baseline, which cross-attends to encoder outputs; GR00T N1 uses the cross-attention style, reading one middle VLM layer (LLM layer 12) rather than the final output.)
 
 π0 predicts H = 50 actions. On 50 Hz robots it executes 25 and re-plans every 0.5 s; on 20 Hz robots it executes 16 and re-plans every 0.8 s, open loop.
 
@@ -93,7 +93,7 @@ Peak dense FP16: Orin Nano Super 17 TFLOPS from NVIDIA's spec table; the others 
 - **Knowledge insulation** (May 2025), **real-time chunking** (Jun 2025).
 - **π0.6 / π\*0.6** ([Nov 2025](https://www.pi.website/blog/pistar06)): 5B-parameter VLM + action expert; Recap = RL from demonstrations, corrections and autonomous experience via advantage conditioning.
 - **π0.7** ([Apr 2026](https://www.pi.website/blog/pi07)): steerable prompts (language, metadata, control-modality labels, visual subgoals). [Pi API beta](https://www.pi.website/blog/api-beta) in Oct 2026.
-- Elsewhere: [OpenVLA-OFT](https://arxiv.org/abs/2502.19645) (LIBERO 76.5% → 97.1%, 26× action throughput), [Gemini Robotics](https://arxiv.org/abs/2503.20020) / [1.5](https://arxiv.org/abs/2510.03342) and the [Gemini Robotics 2 family](https://deepmind.google/models/gemini-robotics/), NVIDIA GR00T N1.x (one model across many robot bodies).
+- Elsewhere: [OpenVLA-OFT](https://arxiv.org/abs/2502.19645) (LIBERO 76.5% → 97.1%, 26× action throughput), [Gemini Robotics](https://arxiv.org/abs/2503.20020) / [1.5](https://arxiv.org/abs/2510.03342) and the [Gemini Robotics 2 family](https://deepmind.google/models/gemini-robotics/), NVIDIA GR00T N1.x.
 
 ## Toy model sizes (`python vla.py`)
 
